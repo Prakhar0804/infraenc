@@ -1,0 +1,47 @@
+// Configured for PostgreSQL (Neon / Supabase).
+// For local SQLite testing, switch provider to "sqlite" and set DATABASE_URL="file:./dev.db".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AuditLead {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  company           String
+  website           String
+  cloudProviders    String   // JSON array string, e.g. ["AWS","GCP"]
+  monthlySpendRange String
+  teamSize          String
+  areasOfInterest   String   // JSON array string, e.g. ["cost","backups"]
+  contactName       String
+  contactEmail      String
+  accessContact     String
+  preferredCallTime String
+  notes             String   @default("")
+  status            String   @default("NEW") // NEW | CONTACTED | CALL_BOOKED | PROPOSAL_SENT | WON | LOST
+  adminNotes        String   @default("")
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  name      String
+  email     String
+  company   String   @default("")
+  message   String
+}
+
+model SampleReportRequest {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  email     String
+  company   String   @default("")
+}
+

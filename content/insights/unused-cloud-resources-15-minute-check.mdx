@@ -1,0 +1,54 @@
+---
+title: "A 15-minute check for unused cloud resources"
+description: "Five concrete places where early-stage AWS, Azure, and GCP accounts accumulate quiet monthly spend without anyone noticing."
+publishedAt: "2026-12-01"
+author: "InfraEnc Engineering"
+tags: ["cost", "aws", "operations"]
+---
+
+Most cloud waste in 5-to-100-person companies does not come from exotic architecture mistakes. It comes from leftovers: resources created during a deployment, an incident, or a staging test that stayed alive after the work finished.
+
+Before running any tooling or purchasing commitments, an engineering lead can check five areas in roughly fifteen minutes.
+
+## 1. Unattached block storage volumes
+
+When a virtual machine or container host is terminated, its attached data volumes often survive depending on the `DeleteOnTermination` flag or IaC configuration.
+
+- **AWS:** Check EC2 → *Volumes* and filter by `State = available`.
+- **Azure:** Check *Disks* where `Disk state = Unattached`.
+- **Google Cloud:** Check Compute Engine → *Disks* where `In use by` is empty.
+
+For anything older than 14 days, snapshot it if there is any doubt, label it with an owner, and schedule deletion after confirmation.
+
+## 2. Unassociated static IP addresses
+
+Cloud providers typically charge for reserved IPv4 addresses that are not attached to a running instance or load balancer—and pricing for IPv4 addresses across major clouds has become noticeable on smaller bills.
+
+- **AWS:** VPC → *Elastic IPs* with an empty *Association ID*.
+- **Azure:** *Public IP addresses* with no *Associated to* target.
+- **GCP:** VPC network → *IP addresses* marked `Reserved` rather than `In use`.
+
+## 3. Stale snapshots and temporary AMIs
+
+Automated backup policies are essential, but manual snapshots created *"just before this migration"* often sit untouched for years.
+
+Check snapshots created manually outside your automated backup policy. A quick rule of thumb: if a snapshot description says `temp`, `test`, or `before-upgrade` and is more than six months old, verify with the team whether it can be retired.
+
+## 4. Non-production databases running 24/7
+
+Staging, QA, and preview databases frequently run on the same instance size and 24/7 schedule as production, even though nobody uses them overnight or on weekends.
+
+Look at CPU and connection counts on non-production RDS, Cloud SQL, or Azure Database instances over a 7-day window. Pausing or downsizing non-production environments outside working hours is one of the safest, lowest-risk changes available.
+
+## 5. Idle load balancers and NAT gateways
+
+Replacing an application service sometimes leaves behind an Application Load Balancer or a NAT Gateway in an unused subnet. Load balancers and NAT gateways accrue hourly charges even when zero bytes flow through them.
+
+Check active target groups or backend pools: any load balancer with zero healthy targets for the past week is worth verifying.
+
+---
+
+### What to do next
+
+If you find more than a few orphaned resources—or if nobody is sure which team owns half of them—write down an owner tag convention (`owner`, `environment`, `service`) before deleting anything. Clean ownership prevents the same waste from returning next quarter.
+

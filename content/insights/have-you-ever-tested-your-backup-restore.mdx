@@ -1,0 +1,38 @@
+---
+title: "Have you ever tested your backup restore?"
+description: "Why having automated snapshots enabled is not the same as having a working recovery path, and how to run a safe restore drill."
+publishedAt: "2026-12-03"
+author: "InfraEnc Engineering"
+tags: ["backups", "reliability", "databases"]
+---
+
+When we ask founders how their database backups work, the most common answer is: *"RDS takes daily snapshots automatically."*
+
+Automated snapshots are a good start, not a recovery plan. Until your team has restored a snapshot into a clean environment and connected an application to verify the data, you do not know how long recovery takes—or whether the backup works at all.
+
+## Three common gaps we check in backup audits
+
+### 1. Retention windows shorter than detection time
+
+Default retention settings on managed databases are often 1 to 7 days. If a subtle data-corruption bug or a bad migration script runs on Friday and is only noticed ten days later, a 7-day backup window leaves you with no clean pre-incident snapshot.
+
+### 2. Missing deletion protection and same-region lock-in
+
+If backups live strictly inside the same region and account as production—and no deletion protection or immutability policy is enabled—an accidental `terraform destroy` or compromised credential can remove both the primary database and its snapshots together.
+
+### 3. Untested restore duration (RTO)
+
+Restoring a 400 GB database snapshot, replaying transaction logs, updating connection strings, and warming caches takes real time. Teams often assume recovery takes 10 minutes when the actual end-to-end procedure takes two hours.
+
+## A safe 30-minute restore drill
+
+You never test backups against production. Instead, run a low-risk drill in an isolated staging environment once a quarter:
+
+1. **Pick a specific point in time** from the last 48 hours and record the start timestamp.
+2. **Restore the snapshot into a temporary instance** in a non-production subnet using the same engine version and parameter group.
+3. **Verify row counts and recent records** on your core tables using a read-only query.
+4. **Measure the elapsed time** from clicking restore to confirming healthy query results.
+5. **Document the exact commands or console steps** in a short runbook, then delete the temporary instance.
+
+If an engineer who did *not* set up the database can follow that runbook in under an hour, your backup setup is meaningfully reliable. If nobody knows which KMS key encrypts the snapshot or which parameter group is required, it is better to discover that on a quiet Tuesday afternoon than during a production outage.
+

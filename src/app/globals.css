@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #F7F5F0;
+  --color-elevated: #FAF9F5;
+  --color-subtle: #EFECE5;
+  --color-dark: #101418;
+  --color-dark-surface: #181E24;
+
+  --color-ink: #14171F;
+  --color-ink-secondary: #4A505C;
+  --color-ink-muted: #616773;
+  --color-ink-on-dark: #F4F2EC;
+  --color-ink-on-dark-muted: #A7AFB9;
+
+  --color-hairline: #E3DFD6;
+  --color-border-strong: #C8C2B4;
+  --color-border-dark: #262D35;
+
+  --color-accent: #0E7C66;
+  --color-accent-hover: #0A6150;
+  --color-accent-tint: #E5F2EE;
+  --color-accent-border: #B3D9CE;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background-color: #F7F5F0;
+  color: #14171F;
+  font-family: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: #F7F5F0;
+  color: #14171F;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid #0E7C66;
+  outline-offset: 2px;
+}
+
+/* Editorial link hover underline */
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-color: #C8C2B4;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.editorial-link:hover {
+  text-decoration-color: #0E7C66;
+  color: #0E7C66;
+}
+
+/* Tabular numeric alignment for report tables and pricing */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MDX editorial prose rules */
+.prose-editorial h2 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  color: #14171F;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-editorial h3 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 500;
+  color: #14171F;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-editorial p {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  color: #2A2F3A;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin-top: 0.85rem;
+  margin-bottom: 1.15rem;
+  padding-left: 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  color: #2A2F3A;
+}
+
+.prose-editorial strong {
+  color: #14171F;
+  font-weight: 600;
+}
+
+.prose-editorial code {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.875em;
+  background-color: #EFECE5;
+  border: 1px solid #E3DFD6;
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.prose-editorial hr {
+  border: 0;
+  border-top: 1px solid #E3DFD6;
+  margin: 2rem 0;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
+
