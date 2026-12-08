@@ -1,29 +1,40 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Newsreader, Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { siteConfig } from '@content/site.config';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import './globals.css';
 
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+const newsreader = localFont({
+  src: [
+    {
+      path: './fonts/Newsreader-Variable.woff2',
+      weight: '400 500',
+      style: 'normal',
+    },
+    {
+      path: './fonts/Newsreader-Italic-Variable.woff2',
+      weight: '400 500',
+      style: 'italic',
+    },
+  ],
   variable: '--font-newsreader',
   display: 'swap',
 });
 
-const interTight = Inter_Tight({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const interTight = localFont({
+  src: './fonts/InterTight-Variable.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--font-inter-tight',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const jetbrainsMono = localFont({
+  src: './fonts/JetBrainsMono-Variable.woff2',
+  weight: '400 500',
+  style: 'normal',
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
