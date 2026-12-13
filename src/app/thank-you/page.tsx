@@ -1,41 +1,43 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Section, Eyebrow } from '@/components/ui/Section';
+import { CheckCircle2 } from 'lucide-react';
+import { Band, Eyebrow } from '@/components/ui/Band';
 
 export const metadata: Metadata = {
-  title: 'Request received',
-  description: 'Thank you for submitting an audit request to InfraEnc.',
+  title: 'Request Received',
   robots: { index: false, follow: false },
 };
 
 export default function ThankYouPage() {
   return (
-    <Section tone="soft" noBorder>
-      <div className="mx-auto max-w-xl rounded-[12px] border border-hairline bg-white p-8 shadow-sm">
-        <Eyebrow>Request received</Eyebrow>
-        <h1 className="mt-2 text-3xl font-bold text-ink">
-          We received your audit request.
+    <Band tone="tinted">
+      <div className="mx-auto max-w-xl rounded-[24px] border border-light-border bg-white p-8 text-center shadow-lg sm:p-10">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-cyan-ink" />
+        <div className="mt-4">
+          <Eyebrow>Request Received</Eyebrow>
+        </div>
+        <h1 className="mt-2 font-heading text-3xl font-bold text-dark">
+          Thank you — we have your inquiry
         </h1>
-        <p className="mt-3 text-sm text-ink-secondary">
-          A founder will reply within 24 hours with a written scope, mutual NDA,
-          and fixed-price quote.
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+          Expect a response within 1 working day with next steps, mutual NDA draft, and a fixed price quote.
         </p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/sample-report"
-            className="rounded-[8px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            See a sample report
-          </Link>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="rounded-[8px] border border-border-strong bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:bg-white"
+            className="rounded-[12px] bg-dark px-5 py-3 text-sm font-semibold text-white hover:bg-dark-card"
           >
-            Back to home
+            Back to homepage
+          </Link>
+          <Link
+            href="/sample-report"
+            className="rounded-[12px] border border-light-border bg-tinted px-5 py-3 text-sm font-semibold text-dark"
+          >
+            See sample report
           </Link>
         </div>
       </div>
-    </Section>
+    </Band>
   );
 }
+

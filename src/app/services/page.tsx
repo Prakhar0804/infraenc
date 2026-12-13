@@ -1,115 +1,117 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
-import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
+import { Band, Eyebrow } from '@/components/ui/Band';
+import { TriggerAuditButton } from '@/components/modals/TriggerAuditButton';
+import { ClosingDarkBand } from '@/components/home/ClosingDarkBand';
+import {
+  CostIllustration,
+  BackupsIllustration,
+  MonitoringIllustration,
+  ReliabilityIllustration,
+} from '@/components/illustrations/CloudIllustrations';
 
 export const metadata: Metadata = {
   title: 'Services',
   description:
-    'InfraEnc audits four areas of your AWS, Azure, or Google Cloud account: Cost, Backups, Monitoring, and Reliability.',
+    'Read-only cloud infrastructure audit across Cost, Backups, Monitoring, and Reliability.',
   alternates: { canonical: '/services' },
 };
 
-export default function ServicesPage() {
-  const serviceJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: 'Cloud Infrastructure Audit',
-    provider: { '@type': 'Organization', name: siteConfig.brand.name },
-    areaServed: siteConfig.brand.markets,
-    serviceType: 'Cloud Infrastructure Audit',
-  };
+function PillarSvg({ slug }: { slug: string }) {
+  if (slug === 'cost') return <CostIllustration className="h-28 w-auto" />;
+  if (slug === 'backups') return <BackupsIllustration className="h-28 w-auto" />;
+  if (slug === 'monitoring') return <MonitoringIllustration className="h-28 w-auto" />;
+  return <ReliabilityIllustration className="h-28 w-auto" />;
+}
 
+export default function ServicesPage() {
   return (
     <>
-      <Section tone="soft" className="bg-cloud-grid">
-        <Eyebrow>Audit Areas</Eyebrow>
-        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
-          Four focused checks across AWS, Azure, and Google Cloud
-        </h1>
-        <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
-          Every engagement inspects cost, backups, alerts, and reliability using
-          read-only permissions.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <OpenAuditButton>Request an audit</OpenAuditButton>
-          <Link
-            href="/packages"
-            className="rounded-[8px] border border-border-strong bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink"
-          >
-            Compare packages
-          </Link>
-        </div>
-      </Section>
+      {/* Illustration-led Tinted Hero */}
+      <Band tone="tinted" className="border-b border-light-border">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Eyebrow>Audit Services</Eyebrow>
+            <h1 className="mt-3 font-heading text-4xl leading-[1.06] font-bold tracking-[-0.03em] text-dark sm:text-5xl">
+              Four cloud pillars reviewed under one fixed scope
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary">
+              Every engagement audits cost waste, backup restore readiness, alerting blind spots, and single points of failure with zero production writes.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <TriggerAuditButton>Request an audit</TriggerAuditButton>
+              <Link
+                href="/packages"
+                className="inline-flex items-center justify-center rounded-[12px] border border-light-border bg-white px-6 py-3.5 text-sm font-semibold text-dark hover:border-dark"
+              >
+                View packages →
+              </Link>
+            </div>
+          </div>
 
-      <Section tone="white">
+          <div className="grid grid-cols-2 gap-4 lg:col-span-6">
+            {siteConfig.auditAreas.map((area, i) => (
+              <Link
+                key={area.slug}
+                href={`/services/${area.slug}`}
+                className={`bento-card rounded-[20px] border p-4 ${
+                  i === 0
+                    ? 'border-dark bg-dark text-white'
+                    : 'border-light-border bg-white text-dark'
+                }`}
+              >
+                <div className="flex justify-center">
+                  <PillarSvg slug={area.slug} />
+                </div>
+                <p className="mt-3 text-center font-heading text-sm font-bold">
+                  {area.shortTitle}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </Band>
+
+      {/* Light Breakdown Rows */}
+      <Band tone="light">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {siteConfig.auditAreas.map((area, idx) => (
-            <article
+          {siteConfig.auditAreas.map((area) => (
+            <div
               key={area.slug}
-              className="card-interactive group flex flex-col justify-between rounded-[12px] border border-hairline bg-soft/40 p-6"
+              className="flex flex-col justify-between rounded-[22px] border border-light-border bg-white p-7 shadow-xs"
             >
               <div>
-                <div className="flex items-center justify-between font-mono text-xs">
-                  <span className="font-medium uppercase tracking-[0.06em] text-accent-text">
-                    {area.eyebrow}
-                  </span>
-                  <span className="text-ink-muted">0{idx + 1}</span>
-                </div>
-                <h2 className="mt-2 text-2xl font-bold text-ink">{area.title}</h2>
+                <Eyebrow>{area.eyebrow}</Eyebrow>
+                <h2 className="mt-2 font-heading text-2xl font-bold text-dark">
+                  {area.title}
+                </h2>
                 <p className="mt-2 text-sm text-ink-secondary">{area.summary}</p>
-                <ul className="mt-4 space-y-1.5 border-t border-hairline pt-4 text-sm text-ink">
-                  {area.checks.slice(0, 3).map((check) => (
-                    <li key={check} className="flex gap-2">
-                      <span className="font-mono text-accent-text">—</span>
-                      <span>{check}</span>
+                <ul className="mt-5 space-y-2 border-t border-light-border pt-4 text-sm text-ink-body">
+                  {area.checks.slice(0, 3).map((chk) => (
+                    <li key={chk} className="flex items-start gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-ink" />
+                      <span>{chk}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="mt-5 pt-2">
+
+              <div className="mt-6 pt-2">
                 <Link
                   href={`/services/${area.slug}`}
-                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-accent-text"
+                  className="font-mono text-xs font-semibold text-cyan-ink hover:underline"
                 >
-                  <span>Inspect technical checks</span>
-                  <span className="arrow-slide">↗</span>
+                  Inspect {area.shortTitle} checks ↗
                 </Link>
               </div>
-            </article>
+            </div>
           ))}
         </div>
-      </Section>
+      </Band>
 
-      <Section tone="soft" noBorder>
-        <div className="flex flex-col justify-between gap-4 rounded-[12px] border border-hairline bg-white p-6 shadow-sm sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm font-semibold text-ink">
-              {siteConfig.postAuditNote}
-            </p>
-            <p className="mt-1 text-xs text-ink-secondary">
-              See{' '}
-              <Link href="/packages" className="editorial-link text-ink">
-                Packages
-              </Link>{' '}
-              for what is not included and{' '}
-              <Link href="/security" className="editorial-link text-ink">
-                Security
-              </Link>{' '}
-              for access rules.
-            </p>
-          </div>
-          <OpenAuditButton className="shrink-0 rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover">
-            Request an audit
-          </OpenAuditButton>
-        </div>
-      </Section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
-      />
+      <ClosingDarkBand />
     </>
   );
 }
+

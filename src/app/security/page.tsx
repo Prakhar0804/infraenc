@@ -1,85 +1,114 @@
 import type { Metadata } from 'next';
+import { ShieldCheck, KeyRound, Trash2, FileCheck } from 'lucide-react';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
-import { ReadOnlyAccessDiagram } from '@/components/diagrams/ReadOnlyAccessDiagram';
-import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
+import { Band, Eyebrow } from '@/components/ui/Band';
+import { TriggerAuditButton } from '@/components/modals/TriggerAuditButton';
+import { SecurityVaultIllustration } from '@/components/illustrations/CloudIllustrations';
 
 export const metadata: Metadata = {
-  title: 'Security & data handling',
+  title: 'Security & Read-Only Access',
   description:
-    'Read-only cloud permissions, mutual NDA, vetted specialists under NDA, 2-day access removal, and 30-day data deletion.',
+    'Strict read-only cloud access, NDA before inspection, 2-day access removal, and 30-day note deletion.',
   alternates: { canonical: '/security' },
 };
 
-const RULES = [
+const SECURITY_CARDS = [
   {
-    code: '01 · READ-ONLY',
-    title: 'Zero write permissions',
-    body: 'We use AWS ReadOnlyAccess, Azure Reader, or GCP Viewer roles only. No root credentials, write keys, or customer PII access.',
+    icon: ShieldCheck,
+    title: 'Zero write access',
+    detail:
+      'Every account connects via scoped read-only IAM roles. We inspect config & telemetry without touching production state.',
   },
   {
-    code: '02 · LEGAL',
-    title: 'Mutual NDA & written scope',
-    body: 'Both parties sign an NDA and scope document listing exact accounts before any review starts.',
+    icon: FileCheck,
+    title: 'Mutual NDA upfront',
+    detail:
+      'Confidentiality terms are signed before any credential, diagram, or billing export is shared.',
   },
   {
-    code: '03 · PEOPLE',
-    title: 'Vetted specialists under NDA',
-    body: siteConfig.operatingModel.summary,
+    icon: KeyRound,
+    title: '2-day access expiry',
+    detail: siteConfig.operatingModel.accessRemovalWindow,
   },
   {
-    code: '04 · CLEAN EXIT',
-    title: '2-day revocation & 30-day deletion',
-    body: 'Access is removed within 2 days of report delivery. Notes and exports are deleted within 30 days.',
+    icon: Trash2,
+    title: '30-day note deletion',
+    detail: siteConfig.operatingModel.dataDeletionWindow,
   },
 ];
 
 export default function SecurityPage() {
   return (
     <>
-      <Section tone="soft" className="bg-cloud-grid">
-        <Eyebrow>Access &amp; Data Handling</Eyebrow>
-        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
-          Read-only access. Revoked in 2 days. Deleted in 30.
-        </h1>
-        <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
-          Clear technical and contractual guardrails for your cloud account.
-        </p>
-        <div className="mt-6">
-          <OpenAuditButton>Request an audit</OpenAuditButton>
-        </div>
-      </Section>
-
-      <Section tone="navy">
-        <ReadOnlyAccessDiagram />
-      </Section>
-
-      <Section tone="white">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {RULES.map((rule) => (
-            <div
-              key={rule.code}
-              className="rounded-[12px] border border-hairline bg-soft/60 p-6"
-            >
-              <p className="font-mono text-xs font-medium text-accent-text">
-                {rule.code}
+      {/* Dark Security Hero + Dark Checklist Panels */}
+      <section className="bg-dark pt-28 pb-20 text-white sm:pt-32">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Eyebrow on="dark">Data Handling & Access Policy</Eyebrow>
+              <h1 className="mt-3 font-heading text-4xl leading-[1.06] font-bold tracking-[-0.03em] text-white sm:text-5xl">
+                Strict read-only inspection, short access windows
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-on-dark-muted">
+                We enforce minimum privileges, revoke tokens immediately after report handoff, and never pull application databases.
               </p>
-              <h2 className="mt-1.5 text-lg font-bold text-ink">{rule.title}</h2>
-              <p className="mt-2 text-sm text-ink-secondary">{rule.body}</p>
+              <div className="mt-7">
+                <TriggerAuditButton>Request an audit</TriggerAuditButton>
+              </div>
             </div>
-          ))}
-        </div>
-      </Section>
+            <div className="flex justify-center lg:col-span-5">
+              <SecurityVaultIllustration className="w-full max-w-sm" />
+            </div>
+          </div>
 
-      <Section tone="soft" noBorder>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-hairline bg-white p-6">
-          <p className="max-w-xl text-sm text-ink-secondary">
-            InfraEnc performs infrastructure audits only—not penetration testing or
-            SOC 2 / ISO 27001 certification.
-          </p>
-          <OpenAuditButton>Request an audit</OpenAuditButton>
+          {/* Checklist Panels on Dark Surface */}
+          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {SECURITY_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-[20px] border border-dark-border bg-dark-card p-6"
+                >
+                  <Icon className="h-6 w-6 text-cyan" />
+                  <h2 className="mt-4 font-heading text-lg font-bold text-white">
+                    {card.title}
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-on-dark-muted">
+                    {card.detail}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </Section>
+      </section>
+
+      {/* Light: What we never inspect */}
+      <Band tone="light">
+        <div className="max-w-3xl">
+          <Eyebrow>Clear Data Boundary</Eyebrow>
+          <h2 className="mt-2 font-heading text-2xl font-bold text-dark sm:text-3xl">
+            What InfraEnc never accesses
+          </h2>
+          <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              'Customer database records or PII rows',
+              'Application source code repositories',
+              'API secrets, tokens, or TLS private keys',
+              'Write or shell permissions on instances',
+            ].map((item) => (
+              <li
+                key={item}
+                className="rounded-[14px] border border-light-border bg-tinted/50 px-4 py-3.5 text-sm font-medium text-dark"
+              >
+                • {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Band>
     </>
   );
 }
+

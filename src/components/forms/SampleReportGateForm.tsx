@@ -3,113 +3,146 @@
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
 
-export function SampleReportGateForm() {
+export function SampleReportGateForm({
+  gated,
+  pdfPath,
+}: {
+  gated: boolean;
+  pdfPath: string;
+}) {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
-  const [unlocked, setUnlocked] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unlockedUrl, setUnlockedUrl] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await fetch('/api/sample-report-download', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, company, honeypot: '' }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || 'Enter a valid email address.');
-        return;
-      }
-      setUnlocked(true);
-    } catch {
-      setError('Could not process request. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (unlocked) {
+  if (!gated) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-accent-border bg-accent-tint p-5">
-        <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
-            Ready
-          </p>
-          <p className="mt-0.5 text-sm text-ink">
-            Download the complete illustrative sample report PDF.
-          </p>
-        </div>
+      <a
+        href={pdfPath}
+        download
+        className="inline-flex items-center gap-2 rounded-[12px] bg-cyan px-6 py-3.5 text-sm font-semibold text-dark hover:bg-cyan-hover"
+      >
+        <FileDown className="h-4 w-4" />
+        <span>Download full sample (PDF)</span>
+      </a>
+    );
+  }
+
+  if (unlockedUrl) {
+    return (
+      <div className="rounded-[18px] border border-cyan/40 bg-dark-card p-6">
+        <p className="text-sm font-semibold text-white">
+          Your sample PDF is ready:
+        </p>
         <a
-          href="/samples/InfraEnc_Sample_Report.pdf"
-          download="InfraEnc_Sample_Report.pdf"
-          className="inline-flex items-center gap-2 rounded-[8px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+          href={unlockedUrl}
+          download
+          className="mt-4 inline-flex items-center gap-2 rounded-[12px] bg-cyan px-6 py-3 text-sm font-semibold text-dark hover:bg-cyan-hover"
         >
           <FileDown className="h-4 w-4" />
-          Download full sample report (PDF)
+          <span>Download full sample (PDF)</span>
         </a>
       </div>
     );
   }
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!email.includes('@')) {
+      setError('Enter a valid work email address.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/sample-report-download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          company: company.trim(),
+          honeypot,
+        }),
+      });
+      const data = (await res.json()) as {
+        downloadUrl?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(data.error || 'Could not unlock download.');
+        return;
+      }
+      setUnlockedUrl(data.downloadUrl || pdfPath);
+    } catch {
+      setError('Network error while preparing PDF.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[12px] border border-hairline bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-4 rounded-[20px] border border-dark-border bg-dark-card p-6"
+      noValidate
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-md">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
-            Full PDF Copy
-          </p>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Enter your work email to download the complete PDF sample report.
-          </p>
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="sr-only"
+        aria-hidden="true"
+      />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="sample-email" className="block text-xs font-medium text-ink-on-dark-muted">
+            Work email *
+          </label>
+          <input
+            id="sample-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@company.com"
+            className="mt-1.5 w-full rounded-[12px] border border-dark-border bg-dark px-3.5 py-2.5 text-sm text-white placeholder:text-ink-on-dark-muted/60 focus:border-cyan focus:outline-none"
+          />
         </div>
-
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <label htmlFor="sample-email" className="block text-xs font-medium text-ink">
-              Work email
-            </label>
-            <input
-              id="sample-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@workdomain.in"
-              className="mt-1 w-full rounded-[8px] border border-border-strong bg-white px-3 py-2 text-sm text-ink"
-            />
-          </div>
-          <div className="flex-1">
-            <label htmlFor="sample-company" className="block text-xs font-medium text-ink">
-              Company (optional)
-            </label>
-            <input
-              id="sample-company"
-              type="text"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder="Optional"
-              className="mt-1 w-full rounded-[8px] border border-border-strong bg-white px-3 py-2 text-sm text-ink"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
-          >
-            <FileDown className="h-4 w-4" />
-            {loading ? 'Preparing…' : 'Download full sample report (PDF)'}
-          </button>
+        <div>
+          <label htmlFor="sample-company" className="block text-xs font-medium text-ink-on-dark-muted">
+            Company (optional)
+          </label>
+          <input
+            id="sample-company"
+            type="text"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="Acme Labs"
+            className="mt-1.5 w-full rounded-[12px] border border-dark-border bg-dark px-3.5 py-2.5 text-sm text-white placeholder:text-ink-on-dark-muted/60 focus:border-cyan focus:outline-none"
+          />
         </div>
       </div>
-      {error && <p className="mt-2 text-xs text-[#991B1B]">{error}</p>}
+
+      {error && (
+        <p role="alert" className="text-xs text-[#FCA5A5]">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="inline-flex items-center gap-2 rounded-[12px] bg-cyan px-6 py-3 text-sm font-semibold text-dark transition-colors hover:bg-cyan-hover disabled:opacity-60"
+      >
+        <FileDown className="h-4 w-4" />
+        <span>{loading ? 'Preparing PDF…' : 'Download full sample (PDF)'}</span>
+      </button>
     </form>
   );
 }
+

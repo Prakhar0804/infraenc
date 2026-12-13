@@ -1,181 +1,189 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  contactSchema,
-  type ContactFormValues,
-  type ContactInput,
-} from '@/lib/validation';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { TurnstileWidget } from './TurnstileWidget';
 
 export function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [message, setMessage] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<ContactFormValues, unknown, ContactInput>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      company: '',
-      message: '',
-      turnstileToken: '',
-      honeypot: '',
-    },
-  });
+  const handleTurnstileVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
 
-  const handleVerify = useCallback(
-    (token: string) => setValue('turnstileToken', token, { shouldValidate: true }),
-    [setValue]
-  );
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
 
-  const handleExpire = useCallback(
-    () => setValue('turnstileToken', '', { shouldValidate: true }),
-    [setValue]
-  );
+    if (name.trim().length < 2) {
+      setError('Please enter your name.');
+      return;
+    }
+    if (!email.includes('@')) {
+      setError('Please enter a valid work email.');
+      return;
+    }
+    if (message.trim().length < 10) {
+      setError('Please add a short message (at least 10 characters).');
+      return;
+    }
+    if (!consent) {
+      setError('Please agree to the privacy notice.');
+      return;
+    }
+    if (!turnstileToken) {
+      setError('Please complete verification.');
+      return;
+    }
 
-  const onSubmit = async (values: ContactInput) => {
-    setServerError(null);
+    setSubmitting(true);
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          company: company.trim(),
+          message: message.trim(),
+          consent: true,
+          turnstileToken,
+          honeypot,
+        }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setServerError(data.error || 'Unable to send your message right now.');
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(json.error || 'Could not send message.');
         return;
       }
-      setSubmitted(true);
-      reset();
+      router.push('/thank-you');
     } catch {
-      setServerError('Network error while sending message.');
+      setError('Network error while sending message.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  if (submitted) {
-    return (
-      <div className="rounded-[12px] border border-accent-border bg-accent-tint p-6">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
-          Message received
-        </p>
-        <h3 className="mt-2 text-xl font-semibold text-ink">
-          Thank you for reaching out
-        </h3>
-        <p className="mt-2 text-sm text-ink-secondary">
-          A founder will reply within 1 business day.
-        </p>
-        <button
-          type="button"
-          onClick={() => setSubmitted(false)}
-          className="mt-4 rounded-[8px] border border-border-strong bg-white px-4 py-2 text-xs font-medium text-ink"
-        >
-          Send another message
-        </button>
-      </div>
-    );
-  }
-
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-[22px] border border-light-border bg-white p-6 shadow-lg sm:p-8"
       noValidate
-      className="space-y-4 rounded-[12px] border border-hairline bg-white p-6 shadow-sm"
     >
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="contact-honeypot">Leave blank</label>
-        <input id="contact-honeypot" type="text" tabIndex={-1} {...register('honeypot')} />
-      </div>
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="sr-only"
+        aria-hidden="true"
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="block text-sm font-medium text-ink">
-            Name <span className="text-[#991B1B]">*</span>
+          <label htmlFor="contact-name" className="block text-xs font-semibold text-dark">
+            Your name *
           </label>
           <input
             id="contact-name"
             type="text"
-            {...register('name')}
-            className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Aarav Mehta"
+            className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-3.5 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
           />
-          {errors.name && (
-            <p className="mt-1 text-xs text-[#991B1B]">{errors.name.message}</p>
-          )}
         </div>
         <div>
-          <label htmlFor="contact-email" className="block text-sm font-medium text-ink">
-            Work email <span className="text-[#991B1B]">*</span>
+          <label htmlFor="contact-email" className="block text-xs font-semibold text-dark">
+            Work email *
           </label>
           <input
             id="contact-email"
             type="email"
-            {...register('email')}
-            className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@company.com"
+            className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-3.5 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
           />
-          {errors.email && (
-            <p className="mt-1 text-xs text-[#991B1B]">{errors.email.message}</p>
-          )}
         </div>
       </div>
 
       <div>
-        <label htmlFor="contact-company" className="block text-sm font-medium text-ink">
+        <label htmlFor="contact-company" className="block text-xs font-semibold text-dark">
           Company (optional)
         </label>
         <input
           id="contact-company"
           type="text"
-          {...register('company')}
-          className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+          placeholder="Acme Cloud Pvt Ltd"
+          className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-3.5 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
         />
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="block text-sm font-medium text-ink">
-          Message <span className="text-[#991B1B]">*</span>
+        <label htmlFor="contact-message" className="block text-xs font-semibold text-dark">
+          How can we help? *
         </label>
         <textarea
           id="contact-message"
           rows={4}
-          {...register('message')}
-          className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+          required
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Share your cloud provider, team size, or preferred slot for a 15-minute intro call."
+          className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-3.5 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
         />
-        {errors.message && (
-          <p className="mt-1 text-xs text-[#991B1B]">{errors.message.message}</p>
-        )}
       </div>
+
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-[12px] border border-light-border bg-tinted/50 p-3 text-xs text-ink-body">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-cyan"
+        />
+        <span>
+          I agree to the{' '}
+          <Link href="/legal/privacy" className="font-medium text-cyan-ink underline">
+            Privacy Policy
+          </Link>
+          . Read-only access & NDA before work.
+        </span>
+      </label>
 
       <div>
-        <TurnstileWidget onVerify={handleVerify} onExpire={handleExpire} />
-        {errors.turnstileToken && (
-          <p className="mt-1 text-xs text-[#991B1B]">
-            {errors.turnstileToken.message}
-          </p>
-        )}
+        <TurnstileWidget onVerify={handleTurnstileVerify} />
       </div>
 
-      {serverError && (
-        <p role="alert" className="text-xs text-[#991B1B]">
-          {serverError}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-[#991B1B]">
+          {error}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={isSubmitting}
-        className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+        disabled={submitting}
+        className="w-full rounded-[12px] bg-cyan px-6 py-3.5 text-sm font-semibold text-dark transition-colors hover:bg-cyan-hover disabled:opacity-60"
       >
-        {isSubmitting ? 'Sending…' : 'Send message'}
+        {submitting ? 'Sending…' : 'Send message'}
       </button>
     </form>
   );
 }
+

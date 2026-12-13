@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
+import { Section, Eyebrow } from '@/components/ui/Band';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy (Draft)',

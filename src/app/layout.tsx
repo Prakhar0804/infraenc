@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import localFont from 'next/font/local';
 import { siteConfig } from '@content/site.config';
-import { EnquiryProvider } from '@/components/modals/EnquiryContext';
-import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { SiteFooter } from '@/components/layout/SiteFooter';
-import { FloatingActions } from '@/components/layout/FloatingActions';
+import { AuditModalProvider } from '@/components/modals/AuditModalContext';
+import { TopBanner } from '@/components/layout/TopBanner';
+import { Navbar } from '@/components/layout/Navbar';
+import { FooterBand } from '@/components/layout/FooterBand';
+import { FloatingDock } from '@/components/layout/FloatingDock';
 import './globals.css';
 
 const plusJakarta = localFont({
@@ -87,23 +87,23 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-white text-ink-body antialiased">
-        <EnquiryProvider>
+      <body className="flex min-h-screen flex-col bg-light text-ink-body antialiased">
+        <AuditModalProvider>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[8px] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[10px] focus:bg-cyan focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-dark"
           >
             Skip to main content
           </a>
 
-          <AnnouncementBar />
-          <SiteHeader />
+          <TopBanner />
+          <Navbar />
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <SiteFooter />
-          <FloatingActions />
-        </EnquiryProvider>
+          <FooterBand />
+          <FloatingDock />
+        </AuditModalProvider>
 
         <script
           type="application/ld+json"
@@ -131,3 +131,4 @@ export default function RootLayout({
     </html>
   );
 }
+

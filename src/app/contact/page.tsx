@@ -1,60 +1,80 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Calendar, ShieldCheck, Mail } from 'lucide-react';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
+import { Band, Eyebrow } from '@/components/ui/Band';
 import { ContactForm } from '@/components/forms/ContactForm';
-import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export const metadata: Metadata = {
-  title: 'Book a free 15-minute call',
+  title: 'Contact',
   description:
-    'Book a free 15-minute intro call or send a message to InfraEnc.',
+    'Book a free 15-minute intro call or send an inquiry regarding a read-only cloud infrastructure audit.',
   alternates: { canonical: '/contact' },
 };
 
 export default function ContactPage() {
-  const bookingUrl = process.env.NEXT_PUBLIC_BOOKING_URL || '';
+  const bookingUrl = siteConfig.brand.bookingUrl.trim();
 
   return (
-    <Section tone="soft" noBorder className="bg-cloud-grid">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <Eyebrow>Contact</Eyebrow>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.3rem]">
-            Book a free 15-minute call
-          </h1>
-          <p className="mt-3 text-sm text-ink-secondary">
-            Ask about scope, access, or our Founding Client Program.
-          </p>
+    <>
+      <Band tone="light">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Left Dark Info & Booking Rail */}
+          <div className="flex flex-col justify-between rounded-[24px] bg-dark p-7 text-white sm:p-9 lg:col-span-5">
+            <div>
+              <Eyebrow on="dark">Talk To Founders</Eyebrow>
+              <h1 className="mt-3 font-heading text-3xl leading-[1.1] font-bold text-white sm:text-4xl">
+                Book a free 15-minute call
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-ink-on-dark-muted">
+                Walk through your cloud footprint and confirm fixed pricing before sharing any access.
+              </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <OpenAuditButton className="rounded-[8px] bg-accent px-4 py-2.5 text-xs font-medium text-white hover:bg-accent-hover">
-              Request an audit
-            </OpenAuditButton>
-            {siteConfig.brand.contactEmail ? (
-              <a
-                href={`mailto:${siteConfig.brand.contactEmail}`}
-                className="rounded-[8px] border border-border-strong bg-white px-4 py-2.5 font-mono text-xs text-ink hover:border-ink"
+              {bookingUrl && (
+                <a
+                  href={bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 rounded-[12px] bg-cyan px-5 py-3 text-sm font-semibold text-dark hover:bg-cyan-hover"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>Open booking calendar ↗</span>
+                </a>
+              )}
+            </div>
+
+            <div className="mt-8 space-y-3 border-t border-dark-border pt-6 text-xs text-ink-on-dark-muted">
+              <p className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-cyan" />
+                <span>Read-only IAM access · NDA before work</span>
+              </p>
+              {siteConfig.brand.contactEmail && (
+                <p className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 shrink-0 text-cyan" />
+                  <a
+                    href={`mailto:${siteConfig.brand.contactEmail}`}
+                    className="hover:text-white"
+                  >
+                    {siteConfig.brand.contactEmail}
+                  </a>
+                </p>
+              )}
+              <Link
+                href="/request-audit"
+                className="inline-block font-mono text-cyan hover:underline"
               >
-                {siteConfig.brand.contactEmail}
-              </a>
-            ) : null}
+                Or submit detailed audit scope →
+              </Link>
+            </div>
           </div>
 
-          {bookingUrl ? (
-            <div className="mt-6 overflow-hidden rounded-[12px] border border-hairline bg-white">
-              <iframe
-                src={bookingUrl}
-                title="Book a free 15-minute call with InfraEnc"
-                className="h-[480px] w-full border-0"
-              />
-            </div>
-          ) : null}
+          {/* Right Form */}
+          <div className="lg:col-span-7">
+            <ContactForm />
+          </div>
         </div>
-
-        <div className="lg:col-span-7">
-          <ContactForm />
-        </div>
-      </div>
-    </Section>
+      </Band>
+    </>
   );
 }
+

@@ -1,86 +1,119 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Image from 'next/image';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
-import { FoundersSection } from '@/components/sections/FoundersSection';
-import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
+import { Band, Eyebrow } from '@/components/ui/Band';
+import { TriggerAuditButton } from '@/components/modals/TriggerAuditButton';
+import { ClosingDarkBand } from '@/components/home/ClosingDarkBand';
 
 export const metadata: Metadata = {
-  title: 'About',
+  title: 'About InfraEnc',
   description:
-    'InfraEnc is a small cloud infrastructure audit agency serving 5–100 person software teams in India, the UK, and the US.',
+    'Focused cloud infrastructure audits for software startups, with NDA specialists and direct founder review.',
   alternates: { canonical: '/about' },
 };
 
 export default function AboutPage() {
-  const hasFounders = siteConfig.founders.some(
-    (f) => f.name.trim() && f.role.trim() && f.bio.trim()
-  );
+  const showTeamPhotos = siteConfig.features.showTeamPhotos;
 
   return (
     <>
-      <Section tone="soft" className="bg-cloud-grid">
-        <Eyebrow>About InfraEnc</Eyebrow>
-        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
-          An honest second opinion on your cloud stack
-        </h1>
-        <p className="mt-3 max-w-[60ch] text-base text-ink-secondary">
-          Built for 5–100 person software teams that need clear cost and
-          reliability answers without hiring full-time DevOps or buying retainers.
-        </p>
-      </Section>
+      {/* Light Asymmetric Hero */}
+      <Band tone="light">
+        <div className="max-w-3xl">
+          <Eyebrow>About InfraEnc</Eyebrow>
+          <h1 className="mt-3 font-heading text-4xl leading-[1.06] font-bold tracking-[-0.03em] text-dark sm:text-5xl">
+            Independent cloud audits without agency bloat
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-ink-secondary">
+            {siteConfig.brand.tagline} We work with software teams across{' '}
+            {siteConfig.brand.markets.join(', ')}.
+          </p>
+        </div>
+      </Band>
 
-      <Section tone="white">
+      {/* Tinted Operating Model Panel */}
+      <Band tone="tinted">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Eyebrow>How we work</Eyebrow>
-            <h2 className="mt-1.5 text-2xl font-bold text-ink">
-              Lean founders + vetted specialists
+          <div className="rounded-[22px] border border-light-border bg-white p-7 lg:col-span-6">
+            <Eyebrow>How Reviews Are Staffed</Eyebrow>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-dark">
+              Honest operating model
             </h2>
-          </div>
-          <div className="space-y-3 text-sm leading-relaxed text-ink-secondary lg:col-span-7">
-            <p>{siteConfig.operatingModel.summary}</p>
-            <p>
-              We keep our team deliberately small and accountable.{' '}
-              {siteConfig.operatingModel.satisfactionPolicy}
+            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+              {siteConfig.operatingModel.summary}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+              {siteConfig.postAuditNote}
             </p>
           </div>
-        </div>
-      </Section>
 
-      {hasFounders && (
-        <Section tone="soft">
-          <FoundersSection />
-        </Section>
-      )}
-
-      {siteConfig.operatingModel.foundingClientProgram.enabled && (
-        <Section tone={hasFounders ? 'white' : 'soft'}>
-          <div className="rounded-[12px] border border-accent-border bg-accent-tint p-6">
-            <Eyebrow>Founding Client Program</Eyebrow>
-            <p className="mt-2 max-w-[65ch] text-sm text-ink">
+          <div className="rounded-[22px] border border-cyan-border bg-cyan-tint/70 p-7 lg:col-span-6">
+            <Eyebrow>{siteConfig.operatingModel.foundingClientProgram.title}</Eyebrow>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-dark">
+              First 3 to 5 client engagements
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-dark/85">
               {siteConfig.operatingModel.foundingClientProgram.summary}
             </p>
-          </div>
-        </Section>
-      )}
-
-      <Section tone={hasFounders ? 'soft' : 'white'} noBorder>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-hairline bg-soft p-6">
-          <p className="text-xl font-bold text-ink">
-            Want to review scope with the founders?
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <OpenAuditButton>Request an audit</OpenAuditButton>
-            <Link
-              href="/contact"
-              className="rounded-[8px] border border-border-strong bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink"
-            >
-              Book a free 15-minute call
-            </Link>
+            <div className="mt-5">
+              <TriggerAuditButton>Apply for a founding-client audit</TriggerAuditButton>
+            </div>
           </div>
         </div>
-      </Section>
+      </Band>
+
+      {/* Light Founders Grid (never invented; hidden/minimal when empty) */}
+      <Band tone="light">
+        <Eyebrow>Leadership</Eyebrow>
+        <h2 className="mt-2 font-heading text-2xl font-bold text-dark sm:text-3xl">
+          Founders
+        </h2>
+
+        {siteConfig.founders.length > 0 ? (
+          <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {siteConfig.founders.map((founder) => (
+              <div
+                key={founder.name}
+                className="rounded-[20px] border border-light-border bg-white p-6"
+              >
+                {showTeamPhotos && founder.photoUrl && (
+                  <Image
+                    src={founder.photoUrl}
+                    alt={founder.name}
+                    width={64}
+                    height={64}
+                    className="mb-4 h-16 w-16 rounded-full object-cover"
+                  />
+                )}
+                <h3 className="font-heading text-lg font-bold text-dark">
+                  {founder.name}
+                </h3>
+                <p className="font-mono text-xs text-cyan-ink">{founder.role}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                  {founder.bio}
+                </p>
+                {founder.linkedinUrl && (
+                  <a
+                    href={founder.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-block font-mono text-xs text-cyan-ink hover:underline"
+                  >
+                    LinkedIn ↗
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 max-w-xl text-sm text-ink-secondary">
+            Every engagement includes a scoping call and final walkthrough directly with the founders before handover.
+          </p>
+        )}
+      </Band>
+
+      <ClosingDarkBand />
     </>
   );
 }
+

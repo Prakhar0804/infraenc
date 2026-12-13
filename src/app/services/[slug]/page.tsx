@@ -2,8 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { siteConfig } from '@content/site.config';
-import { Section, Eyebrow } from '@/components/ui/Section';
-import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
+import { Band, Eyebrow } from '@/components/ui/Band';
+import { TriggerAuditButton } from '@/components/modals/TriggerAuditButton';
+import { ClosingDarkBand } from '@/components/home/ClosingDarkBand';
+import {
+  CostIllustration,
+  BackupsIllustration,
+  MonitoringIllustration,
+  ReliabilityIllustration,
+} from '@/components/illustrations/CloudIllustrations';
 
 export function generateStaticParams() {
   return siteConfig.auditAreas.map((area) => ({ slug: area.slug }));
@@ -24,6 +31,13 @@ export async function generateMetadata({
   };
 }
 
+function HeroIllustration({ slug }: { slug: string }) {
+  if (slug === 'cost') return <CostIllustration className="h-48 w-full max-w-sm" />;
+  if (slug === 'backups') return <BackupsIllustration className="h-48 w-full max-w-sm" />;
+  if (slug === 'monitoring') return <MonitoringIllustration className="h-48 w-full max-w-sm" />;
+  return <ReliabilityIllustration className="h-48 w-full max-w-sm" />;
+}
+
 export default async function ServiceDetailPage({
   params,
 }: {
@@ -31,127 +45,126 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
   const area = siteConfig.auditAreas.find((a) => a.slug === slug);
+  if (!area) notFound();
 
-  if (!area) {
-    notFound();
-  }
-
-  const otherAreas = siteConfig.auditAreas.filter((a) => a.slug !== area.slug);
+  const areaFormLabel =
+    area.slug === 'cost' ? 'Cost review' : area.shortTitle;
 
   return (
     <>
-      <Section tone="soft" className="bg-cloud-grid">
-        <Link
-          href="/services"
-          className="font-mono text-xs font-medium text-ink-muted hover:text-ink"
-        >
-          ← All services
-        </Link>
-        <div className="mt-4">
-          <Eyebrow>{area.eyebrow}</Eyebrow>
-          <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.45rem]">
-            {area.title}
-          </h1>
-          <p className="mt-3 max-w-[60ch] text-base text-ink-secondary">
-            {area.problemStatement}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <OpenAuditButton area={area.shortTitle}>
-              Request an audit
-            </OpenAuditButton>
+      {/* Dark Split Hero w/ Bespoke Pillar Illustration */}
+      <section className="bg-dark pt-28 pb-20 text-white sm:pt-32">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+          <div className="lg:col-span-7">
             <Link
-              href="/contact"
-              className="rounded-[8px] border border-border-strong bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink"
+              href="/services"
+              className="font-mono text-xs text-cyan hover:underline"
             >
-              Book a free 15-minute call
+              ← All audit areas
             </Link>
+            <div className="mt-4">
+              <Eyebrow on="dark">{area.eyebrow}</Eyebrow>
+            </div>
+            <h1 className="mt-2 font-heading text-4xl leading-[1.06] font-bold tracking-[-0.03em] text-white sm:text-5xl">
+              {area.title}
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-on-dark-muted">
+              {area.problemStatement}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <TriggerAuditButton area={areaFormLabel}>
+                Request an audit
+              </TriggerAuditButton>
+              <Link
+                href="/sample-report"
+                className="inline-flex items-center justify-center rounded-[12px] border border-dark-border bg-dark-card px-6 py-3.5 text-sm font-medium text-white hover:border-cyan"
+              >
+                See sample report
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex justify-center rounded-[24px] border border-dark-border bg-dark-card p-8 lg:col-span-5">
+            <HeroIllustration slug={area.slug} />
           </div>
         </div>
-      </Section>
+      </section>
 
-      <Section tone="white">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-[12px] border border-hairline bg-soft/50 p-6 lg:col-span-6">
-            <Eyebrow>What we check</Eyebrow>
-            <ul className="mt-3 space-y-2.5 text-sm text-ink">
-              {area.checks.map((check) => (
-                <li key={check} className="flex gap-2">
-                  <span className="font-mono text-accent-text">—</span>
-                  <span>{check}</span>
+      {/* Light: Checks & Deliverables */}
+      <Band tone="light">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <div className="rounded-[22px] border border-light-border bg-white p-7">
+            <Eyebrow>Inspection Scope</Eyebrow>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-dark">
+              What we check
+            </h2>
+            <ul className="mt-5 space-y-3 text-sm text-ink-body">
+              {area.checks.map((chk) => (
+                <li key={chk} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-cyan-ink" />
+                  <span>{chk}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-[12px] border border-hairline bg-soft/50 p-6 lg:col-span-6">
-            <Eyebrow>What you receive</Eyebrow>
-            <ul className="mt-3 space-y-2.5 text-sm text-ink">
-              {area.deliverables.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="font-mono text-accent-text">✓</span>
-                  <span>{item}</span>
+          <div className="rounded-[22px] border border-cyan-border bg-cyan-tint/60 p-7">
+            <Eyebrow>Deliverables</Eyebrow>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-dark">
+              What you receive
+            </h2>
+            <ul className="mt-5 space-y-3 text-sm text-dark">
+              {area.deliverables.map((del) => (
+                <li key={del} className="flex items-start gap-2.5">
+                  <span className="font-mono text-xs font-bold text-cyan-ink">
+                    ✓
+                  </span>
+                  <span>{del}</span>
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      </Band>
 
-        <div className="mt-6 overflow-hidden rounded-[12px] border border-border-dark bg-navy p-5 text-ink-on-dark">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#38BDF8]">
+      {/* Tinted: Typical Findings & Read-Only Command Snippet */}
+      <Band tone="tinted">
+        <Eyebrow>Common Findings</Eyebrow>
+        <h2 className="mt-2 font-heading text-2xl font-bold text-dark sm:text-3xl">
+          Typical gaps surfaced in {area.shortTitle.toLowerCase()} reviews
+        </h2>
+
+        <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {area.typicalFindings.map((tf) => (
+            <div
+              key={tf.area}
+              className="rounded-[18px] border border-light-border bg-white p-6"
+            >
+              <p className="font-heading text-base font-bold text-dark">
+                {tf.area}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                {tf.observation}
+              </p>
+              <p className="mt-3 border-t border-light-border pt-2.5 font-mono text-[11px] font-medium text-amber-ink">
+                Impact: {tf.impact}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 rounded-[18px] border border-dark-border bg-dark p-5 text-white sm:p-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-cyan">
             {area.cliSnippet.label}
           </p>
-          <pre className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-ink-on-dark">
+          <pre className="mt-2 overflow-x-auto font-mono text-xs text-ink-on-dark-muted">
             <code>{area.cliSnippet.code}</code>
           </pre>
         </div>
-      </Section>
+      </Band>
 
-      <Section tone="soft">
-        <Eyebrow>Typical Findings</Eyebrow>
-        <div className="mt-4 overflow-x-auto rounded-[12px] border border-hairline bg-white">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-border-strong bg-soft text-xs text-ink-muted">
-                <th className="px-4 py-3 font-mono uppercase">Area</th>
-                <th className="px-4 py-3 font-mono uppercase">Observation</th>
-                <th className="px-4 py-3 font-mono uppercase">Impact</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {area.typicalFindings.map((finding) => (
-                <tr key={finding.area} className="align-top">
-                  <td className="whitespace-nowrap px-4 py-3.5 font-medium text-ink">
-                    {finding.area}
-                  </td>
-                  <td className="min-w-[220px] px-4 py-3.5 text-ink-secondary">
-                    {finding.observation}
-                  </td>
-                  <td className="min-w-[180px] px-4 py-3.5 text-ink-secondary">
-                    {finding.impact}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section tone="white" noBorder>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-5">
-            {otherAreas.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/services/${other.slug}`}
-                className="font-mono text-xs font-medium text-accent-text hover:underline"
-              >
-                {other.shortTitle} →
-              </Link>
-            ))}
-          </div>
-          <OpenAuditButton>Request an audit</OpenAuditButton>
-        </div>
-      </Section>
+      <ClosingDarkBand />
     </>
   );
 }
+

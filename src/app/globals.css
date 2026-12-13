@@ -239,3 +239,321 @@ h4 {
     color: #000000 !important;
   }
 }
+@import "tailwindcss";
+
+@theme inline {
+  --font-heading: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Round 4 Surface & Palette Tokens */
+  --color-dark: #071A33;
+  --color-deep: #051226;
+  --color-dark-card: #0B2A52;
+  --color-dark-border: #163A66;
+  --color-light: #FFFFFF;
+  --color-tinted: #EEF4FA;
+  --color-light-border: #DCE6F2;
+
+  /* Electric Cyan & Warm Amber Accents */
+  --color-cyan: #14B8D4;
+  --color-cyan-hover: #0EA5C0;
+  --color-cyan-ink: #076A7E;
+  --color-cyan-tint: #E6F9FC;
+  --color-cyan-border: #A5E8F5;
+  --color-amber: #F5A524;
+  --color-amber-ink: #9A5B00;
+  --color-amber-tint: #FEF6E6;
+  --color-amber-border: '#FCDCA2';
+
+  /* Typography Ink */
+  --color-ink: #071A33;
+  --color-ink-body: #1E293B;
+  --color-ink-secondary: #475569;
+  --color-ink-on-dark: #F8FAFC;
+  --color-ink-on-dark-muted: #CBD5E1;
+
+  /* Compatibility tokens mapped for untouched /admin and /legal components */
+  --color-white: #FFFFFF;
+  --color-soft: #EEF4FA;
+  --color-navy: #071A33;
+  --color-navy-surface: #0B2A52;
+  --color-hairline: #DCE6F2;
+  --color-border-strong: #CBD5E1;
+  --color-border-dark: #163A66;
+  --color-ink-muted: #475569;
+  --color-accent: #076A7E;
+  --color-accent-hover: #055566;
+  --color-accent-text: #076A7E;
+  --color-accent-tint: #E6F9FC;
+  --color-accent-border: #A5E8F5;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #14B8D4;
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Single subtle radial glow for Hero composition (zero neon/gradient text) */
+.hero-radial-glow {
+  background: radial-gradient(
+    620px circle at 72% 40%,
+    rgba(20, 184, 212, 0.16),
+    transparent 68%
+  );
+}
+
+/* Floating card animations (6-8s subtle loop) */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes floatAlt {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-float-alt {
+  animation: floatAlt 7.8s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Infinite seamless horizontal marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Card lift & arrow slide */
+.bento-card {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 38px -18px rgba(7, 26, 51, 0.2);
+}
+
+.slide-arrow {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.group:hover .slide-arrow,
+.bento-card:hover .slide-arrow {
+  transform: translate(3px, -3px);
+}
+
+.slide-x {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.group:hover .slide-x {
+  transform: translateX(4px);
+}
+
+/* Staggered scroll reveal */
+.r4-reveal-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 260ms cubic-bezier(0.2, 0, 0, 1),
+    transform 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.r4-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 260ms cubic-bezier(0.2, 0, 0, 1),
+    transform 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* MDX & Legal article typography */
+.prose-editorial h2 {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: #071A33;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-editorial h3 {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #071A33;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-editorial p {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  color: #1E293B;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin-top: 0.85rem;
+  margin-bottom: 1rem;
+  padding-left: 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  color: #1E293B;
+}
+
+.prose-editorial strong {
+  color: #071A33;
+  font-weight: 600;
+}
+
+.prose-editorial code {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.875em;
+  background-color: #EEF4FA;
+  border: 1px solid #DCE6F2;
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+}
+
+.prose-editorial hr {
+  border: 0;
+  border-top: 1px solid #DCE6F2;
+  margin: 2rem 0;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+.cv-story {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1760px;
+}
+
+@media (min-width: 1024px) {
+  .cv-story {
+    contain-intrinsic-size: auto 960px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-float-alt,
+  .marquee-track {
+    animation: none !important;
+  }
+  .r4-reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #FFFFFF !important;
+    color: #071A33 !important;
+  }
+}
+

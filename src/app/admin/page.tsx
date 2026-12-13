@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { Section } from '@/components/ui/Section';
+import { Section } from '@/components/ui/Band';
 import { AdminLeadsTable, type LeadRow } from '@/components/admin/AdminLeadsTable';
 
 export const dynamic = 'force-dynamic';

@@ -3,12 +3,8 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import {
-  auditRequestSchema,
-  type AuditRequestFormValues,
-  type AuditRequestInput,
   CLOUD_PROVIDERS,
   MONTHLY_SPEND_RANGES,
   TEAM_SIZE_RANGES,
@@ -16,439 +12,353 @@ import {
 } from '@/lib/validation';
 import { TurnstileWidget } from './TurnstileWidget';
 
-const STEP_TITLES = [
-  '1. Basics (required)',
-  '2. Optional context & submit',
-] as const;
-
 export function AuditRequestForm() {
   const router = useRouter();
-  const [step, setStep] = useState<0 | 1>(0);
-  const [serverError, setServerError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    trigger,
-    formState: { errors, isSubmitting },
-  } = useForm<AuditRequestFormValues, unknown, AuditRequestInput>({
-    resolver: zodResolver(auditRequestSchema),
-    defaultValues: {
-      company: '',
-      contactEmail: '',
-      cloudProviders: [],
-      website: '',
-      monthlySpendRange: '',
-      teamSize: '',
-      areasOfInterest: [],
-      contactName: '',
-      accessContact: '',
-      preferredCallTime: '',
-      notes: '',
-      consent: undefined as unknown as true,
-      turnstileToken: '',
-      honeypot: '',
-    },
-  });
+  const [step, setStep] = useState<1 | 2>(1);
+  const [company, setCompany] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [cloudProviders, setCloudProviders] = useState<string[]>([]);
 
-  const selectedProviders = watch('cloudProviders');
-  const selectedAreas = watch('areasOfInterest') ?? [];
+  const [contactName, setContactName] = useState('');
+  const [monthlySpendRange, setMonthlySpendRange] = useState('');
+  const [teamSize, setTeamSize] = useState('');
+  const [areasOfInterest, setAreasOfInterest] = useState<string[]>([]);
+  const [notes, setNotes] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
-  const toggleArrayValue = (
-    field: 'cloudProviders' | 'areasOfInterest',
-    value: string
-  ) => {
-    const current = field === 'cloudProviders' ? selectedProviders : selectedAreas;
-    const next = current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value];
-    setValue(field, next, { shouldValidate: true });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggleItem = (list: string[], value: string, setter: (v: string[]) => void) => {
+    setter(
+      list.includes(value)
+        ? list.filter((item) => item !== value)
+        : [...list, value]
+    );
   };
 
-  const handleTurnstileVerify = useCallback(
-    (token: string) => {
-      setValue('turnstileToken', token, { shouldValidate: true });
-    },
-    [setValue]
-  );
+  const handleTurnstileVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
 
-  const handleTurnstileExpire = useCallback(() => {
-    setValue('turnstileToken', '', { shouldValidate: true });
-  }, [setValue]);
-
-  const handleNext = async () => {
-    setServerError(null);
-    const ok = await trigger(['company', 'contactEmail', 'cloudProviders']);
-    if (ok) setStep(1);
+  const nextStep = () => {
+    setError(null);
+    if (company.trim().length < 2) {
+      setError('Please enter your company name.');
+      return;
+    }
+    if (!contactEmail.includes('@') || contactEmail.trim().length < 5) {
+      setError('Please enter a valid work email address.');
+      return;
+    }
+    if (cloudProviders.length === 0) {
+      setError('Select at least one cloud provider.');
+      return;
+    }
+    setStep(2);
   };
 
-  const onSubmit = async (values: AuditRequestInput) => {
-    setServerError(null);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!consent) {
+      setError('Please agree to the privacy terms and read-only audit scope.');
+      return;
+    }
+    if (!turnstileToken) {
+      setError('Please complete the verification check.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const res = await fetch('/api/audit-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          company: company.trim(),
+          contactEmail: contactEmail.trim(),
+          cloudProviders,
+          contactName: contactName.trim(),
+          monthlySpendRange,
+          teamSize,
+          areasOfInterest,
+          notes: notes.trim(),
+          consent: true,
+          turnstileToken,
+          honeypot,
+        }),
       });
-
-      const payload = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !payload.ok) {
-        setServerError(
-          payload.error || 'Could not submit your request. Please check your entries.'
-        );
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(json.error || 'Could not submit request.');
         return;
       }
-
       router.push('/thank-you');
     } catch {
-      setServerError('Network error while submitting your request. Please try again.');
+      setError('Network error while submitting.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="rounded-[12px] border border-hairline bg-white p-6 shadow-sm sm:p-8">
-      <div
-        aria-label="Form progress"
-        className="mb-6 grid grid-cols-2 gap-2 border-b border-hairline pb-4"
-      >
-        {STEP_TITLES.map((label, index) => {
-          const active = index === step;
-          const completed = index < step;
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                if (index < step) setStep(index as 0 | 1);
-              }}
-              disabled={index > step}
-              className={`rounded-[8px] border px-3 py-2 text-left font-mono text-xs transition-colors ${
-                active
-                  ? 'border-accent bg-accent-tint font-medium text-accent-text'
-                  : completed
-                    ? 'border-hairline bg-soft text-ink hover:border-border-strong'
-                    : 'border-transparent bg-soft/50 text-ink-muted'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
+    <div className="overflow-hidden rounded-[22px] border border-light-border bg-white shadow-lg">
+      {/* Progress Header */}
+      <div className="flex items-center justify-between border-b border-light-border bg-tinted px-6 py-4">
+        <p className="font-mono text-xs font-semibold text-dark">
+          Step {step} of 2 · {step === 1 ? 'Core environment' : 'Optional details & send'}
+        </p>
+        <div className="flex items-center gap-1.5">
+          <span className={`h-2 w-7 rounded-full ${step >= 1 ? 'bg-dark' : 'bg-light-border'}`} />
+          <span className={`h-2 w-7 rounded-full ${step === 2 ? 'bg-cyan' : 'bg-light-border'}`} />
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-        <div className="hidden" aria-hidden="true">
-          <label htmlFor="honeypot">Leave blank</label>
-          <input
-            id="honeypot"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            {...register('honeypot')}
-          />
-        </div>
+      <form onSubmit={handleSubmit} className="p-6 sm:p-8" noValidate>
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          className="sr-only"
+          aria-hidden="true"
+        />
 
-        {/* STEP 1 — Only Company, Work Email, Cloud Provider */}
-        {step === 0 && (
+        {step === 1 ? (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="company" className="block text-sm font-medium text-ink">
-                  Company <span className="text-[#8C1D18]">*</span>
-                </label>
-                <input
-                  id="company"
-                  type="text"
-                  placeholder="Acme Labs"
-                  {...register('company')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
-                />
-                {errors.company && (
-                  <p className="mt-1 text-xs text-[#991B1B]">{errors.company.message}</p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contactEmail"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Work email <span className="text-[#991B1B]">*</span>
-                </label>
-                <input
-                  id="contactEmail"
-                  type="email"
-                  placeholder="name@workdomain.in"
-                  {...register('contactEmail')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
-                />
-                {errors.contactEmail && (
-                  <p className="mt-1 text-xs text-[#991B1B]">
-                    {errors.contactEmail.message}
-                  </p>
-                )}
-              </div>
+            <div>
+              <label htmlFor="audit-company" className="block text-xs font-semibold text-dark">
+                Company name *
+              </label>
+              <input
+                id="audit-company"
+                type="text"
+                required
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Acme Software Ltd"
+                className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-3 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
+              />
             </div>
 
-            <fieldset>
-              <legend className="text-sm font-medium text-ink">
-                Cloud provider(s) <span className="text-[#991B1B]">*</span>
-              </legend>
-              <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div>
+              <label htmlFor="audit-email" className="block text-xs font-semibold text-dark">
+                Work email *
+              </label>
+              <input
+                id="audit-email"
+                type="email"
+                required
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="you@company.com"
+                className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-3 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-dark">
+                Cloud providers *
+              </span>
+              <div className="mt-2 grid grid-cols-2 gap-2.5">
                 {CLOUD_PROVIDERS.map((provider) => {
-                  const checked = selectedProviders.includes(provider);
+                  const active = cloudProviders.includes(provider);
                   return (
                     <label
                       key={provider}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2.5 text-sm transition-colors ${
-                        checked
-                          ? 'border-accent bg-accent-tint font-medium text-ink'
-                          : 'border-hairline bg-soft/60 text-ink-secondary hover:border-border-strong'
+                      className={`flex cursor-pointer items-center gap-2 rounded-[12px] border px-3.5 py-3 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-dark bg-dark text-white'
+                          : 'border-light-border bg-white text-dark hover:border-cyan-ink'
                       }`}
                     >
                       <input
                         type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleArrayValue('cloudProviders', provider)}
-                        className="h-4 w-4 accent-[#0A8FA8]"
+                        checked={active}
+                        onChange={() =>
+                          toggleItem(cloudProviders, provider, setCloudProviders)
+                        }
+                        className="h-4 w-4 accent-cyan"
                       />
                       <span>{provider}</span>
                     </label>
                   );
                 })}
               </div>
-              {errors.cloudProviders && (
-                <p className="mt-1.5 text-xs text-[#991B1B]">
-                  {errors.cloudProviders.message}
-                </p>
-              )}
-            </fieldset>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between pt-2">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-secondary">
+                <ShieldCheck className="h-4 w-4 text-cyan-ink" />
+                Read-only · NDA first
+              </p>
+              <button
+                type="button"
+                onClick={nextStep}
+                className="inline-flex items-center gap-1.5 rounded-[12px] bg-cyan px-6 py-3 text-sm font-semibold text-dark hover:bg-cyan-hover"
+              >
+                <span>Continue</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-        )}
-
-        {/* STEP 2 — Optional details + Consent + Turnstile */}
-        {step === 1 && (
+        ) : (
           <div className="space-y-5">
-            <p className="font-mono text-xs text-ink-muted">
-              All fields below are optional—skip straight to the confirmation box if you prefer.
-            </p>
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="contactName" className="block text-sm font-medium text-ink">
-                  Your name
+                <label htmlFor="audit-name" className="block text-xs font-semibold text-dark">
+                  Your name (optional)
                 </label>
                 <input
-                  id="contactName"
+                  id="audit-name"
                   type="text"
-                  {...register('contactName')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder="Kiran Rao"
+                  className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
                 />
               </div>
-              <div>
-                <label htmlFor="website" className="block text-sm font-medium text-ink">
-                  Website
-                </label>
-                <input
-                  id="website"
-                  type="text"
-                  placeholder="https://"
-                  {...register('website')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="monthlySpendRange"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Monthly cloud spend
+                <label htmlFor="audit-team" className="block text-xs font-semibold text-dark">
+                  Team size (optional)
                 </label>
                 <select
-                  id="monthlySpendRange"
-                  {...register('monthlySpendRange')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+                  id="audit-team"
+                  value={teamSize}
+                  onChange={(e) => setTeamSize(e.target.value)}
+                  className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
                 >
-                  <option value="">Skip / Select range</option>
-                  {MONTHLY_SPEND_RANGES.map((range) => (
-                    <option key={range} value={range}>
-                      {range}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="teamSize" className="block text-sm font-medium text-ink">
-                  Team size
-                </label>
-                <select
-                  id="teamSize"
-                  {...register('teamSize')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
-                >
-                  <option value="">Skip / Select size</option>
-                  {TEAM_SIZE_RANGES.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
+                  <option value="">Prefer not to say</option>
+                  {TEAM_SIZE_RANGES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
-            <fieldset>
-              <legend className="text-sm font-medium text-ink">
-                Priority areas (optional)
-              </legend>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+            <div>
+              <label htmlFor="audit-spend" className="block text-xs font-semibold text-dark">
+                Monthly cloud spend (optional)
+              </label>
+              <select
+                id="audit-spend"
+                value={monthlySpendRange}
+                onChange={(e) => setMonthlySpendRange(e.target.value)}
+                className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
+              >
+                <option value="">Not sure / share on call</option>
+                {MONTHLY_SPEND_RANGES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-dark">
+                Focus areas (optional)
+              </span>
+              <div className="mt-2 flex flex-wrap gap-2">
                 {AUDIT_INTEREST_AREAS.map((area) => {
-                  const checked = selectedAreas.includes(area.id);
+                  const active = areasOfInterest.includes(area.label);
                   return (
-                    <label
+                    <button
                       key={area.id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 text-xs transition-colors ${
-                        checked
-                          ? 'border-accent bg-accent-tint font-medium text-ink'
-                          : 'border-hairline bg-soft/60 text-ink-secondary'
+                      type="button"
+                      onClick={() =>
+                        toggleItem(areasOfInterest, area.label, setAreasOfInterest)
+                      }
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-dark bg-dark text-white'
+                          : 'border-light-border bg-white text-dark hover:border-cyan-ink'
                       }`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleArrayValue('areasOfInterest', area.id)}
-                        className="h-4 w-4 accent-[#0A8FA8]"
-                      />
-                      <span>{area.label}</span>
-                    </label>
+                      {area.label}
+                    </button>
                   );
                 })}
               </div>
-            </fieldset>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="accessContact" className="block text-sm font-medium text-ink">
-                  Access contact
-                </label>
-                <input
-                  id="accessContact"
-                  type="text"
-                  placeholder="Who grants read-only access"
-                  {...register('accessContact')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="preferredCallTime"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Preferred call window
-                </label>
-                <input
-                  id="preferredCallTime"
-                  type="text"
-                  placeholder="Timezone + best hours"
-                  {...register('preferredCallTime')}
-                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
-                />
-              </div>
             </div>
 
             <div>
-              <label htmlFor="notes" className="block text-sm font-medium text-ink">
-                Notes
+              <label htmlFor="audit-notes" className="block text-xs font-semibold text-dark">
+                Notes (optional)
               </label>
               <textarea
-                id="notes"
+                id="audit-notes"
                 rows={2}
-                placeholder="Any context on your stack or bill"
-                {...register('notes')}
-                className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Account count, regions, or immediate reliability concern"
+                className="mt-1.5 w-full rounded-[12px] border border-light-border bg-tinted/40 px-4 py-2.5 text-sm text-dark focus:border-cyan focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="rounded-[8px] border border-hairline bg-soft p-3.5">
-              <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink-secondary">
-                <input
-                  type="checkbox"
-                  {...register('consent')}
-                  className="mt-0.5 h-4 w-4 accent-[#0A8FA8]"
-                />
-                <span>
-                  I agree to the{' '}
-                  <Link href="/legal/privacy" className="editorial-link text-ink">
-                    Privacy Policy
-                  </Link>{' '}
-                  and read-only audit scope.
-                </span>
-              </label>
-              {errors.consent && (
-                <p className="mt-1 text-xs text-[#991B1B]">{errors.consent.message}</p>
-              )}
-            </div>
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-[12px] border border-light-border bg-tinted/50 p-3.5 text-xs text-ink-body">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-cyan"
+              />
+              <span>
+                I agree to the{' '}
+                <Link href="/legal/privacy" className="font-medium text-cyan-ink underline">
+                  Privacy Policy
+                </Link>{' '}
+                and strictly read-only audit scope.
+              </span>
+            </label>
 
             <div>
-              <TurnstileWidget
-                onVerify={handleTurnstileVerify}
-                onExpire={handleTurnstileExpire}
-              />
-              {errors.turnstileToken && (
-                <p className="mt-1 text-xs text-[#991B1B]">
-                  {errors.turnstileToken.message}
-                </p>
-              )}
+              <TurnstileWidget onVerify={handleTurnstileVerify} />
+            </div>
+
+            {error && (
+              <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setStep(1);
+                }}
+                className="inline-flex items-center gap-1 rounded-[10px] border border-light-border px-4 py-2.5 text-xs font-medium text-dark hover:bg-tinted"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back</span>
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-[12px] bg-cyan px-6 py-3 text-sm font-semibold text-dark hover:bg-cyan-hover disabled:opacity-60"
+              >
+                {submitting ? 'Submitting…' : 'Request an audit'}
+              </button>
             </div>
           </div>
         )}
-
-        {serverError && (
-          <div
-            role="alert"
-            className="rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
-          >
-            {serverError}
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-          {step === 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep(0)}
-              className="rounded-[8px] border border-border-strong bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:bg-white"
-            >
-              Back
-            </button>
-          ) : (
-            <span className="font-mono text-xs text-ink-muted">
-              Read-only access. NDA before any work.
-            </span>
-          )}
-
-          {step === 0 ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-            >
-              Continue
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
-            >
-              {isSubmitting ? 'Submitting…' : 'Request an audit'}
-            </button>
-          )}
-        </div>
       </form>
     </div>
   );
