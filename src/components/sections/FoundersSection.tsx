@@ -14,7 +14,7 @@ export function FoundersSection() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       <div className="lg:col-span-4">
         <Eyebrow>Founders</Eyebrow>
-        <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+        <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.02em] text-ink">
           Who reviews your report
         </h2>
         <p className="mt-2 text-sm text-ink-secondary">
@@ -26,21 +26,19 @@ export function FoundersSection() {
         {validFounders.map((founder) => (
           <div
             key={founder.name}
-            className="flex gap-4 rounded-[6px] border border-hairline bg-elevated p-5"
+            className="flex gap-4 rounded-[12px] border border-hairline bg-white p-5"
           >
             {siteConfig.features.showTeamPhotos && founder.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={founder.photoUrl}
                 alt={founder.name}
-                className="h-14 w-14 shrink-0 rounded-[4px] border border-hairline object-cover"
+                className="h-14 w-14 shrink-0 rounded-[8px] border border-hairline object-cover"
               />
             ) : null}
             <div>
-              <h3 className="font-serif text-lg font-medium text-ink">
-                {founder.name}
-              </h3>
-              <p className="font-mono text-xs text-accent">{founder.role}</p>
+              <h3 className="text-lg font-semibold text-ink">{founder.name}</h3>
+              <p className="font-mono text-xs text-accent-text">{founder.role}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
                 {founder.bio}
               </p>

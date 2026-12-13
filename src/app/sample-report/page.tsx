@@ -6,6 +6,7 @@ import { Section, Eyebrow } from '@/components/ui/Section';
 import { SeverityBadge } from '@/components/report/ReportExcerpt';
 import { SampleReportGateForm } from '@/components/forms/SampleReportGateForm';
 import { ReportStructureDiagram } from '@/components/diagrams/ReportStructureDiagram';
+import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export const metadata: Metadata = {
   title: 'Sample report',
@@ -17,11 +18,11 @@ export const metadata: Metadata = {
 export default function SampleReportPage() {
   return (
     <>
-      <Section className="bg-blueprint-grid">
-        <div className="inline-flex items-center rounded-[4px] border border-accent-border bg-accent-tint px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
+      <Section tone="soft" className="bg-cloud-grid">
+        <div className="inline-flex items-center rounded-full border border-accent-border bg-accent-tint px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
           {sampleReport.bannerLabel}
         </div>
-        <h1 className="mt-3 max-w-2xl font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.5rem]">
+        <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
           Inside an InfraEnc audit report
         </h1>
         <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
@@ -29,27 +30,20 @@ export default function SampleReportPage() {
           PDF below to review every section.
         </p>
         <div className="mt-6">
-          <Link
-            href="/request-audit"
-            className="inline-block rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            Request an audit
-          </Link>
+          <OpenAuditButton>Request an audit</OpenAuditButton>
         </div>
       </Section>
 
       {siteConfig.features.enableSampleReportEmailGate && (
-        <Section>
+        <Section tone="white">
           <SampleReportGateForm />
         </Section>
       )}
 
-      {/* 4 Highlight Panels styled from the real report layout */}
-      <Section>
+      <Section tone="soft">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Highlight 1: Executive Summary */}
-          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+          <div className="rounded-[12px] border border-hairline bg-white p-6 lg:col-span-5">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent-text">
               Highlight 01 · Executive Summary
             </p>
             <p className="mt-1 font-mono text-xs text-ink-muted">
@@ -63,9 +57,8 @@ export default function SampleReportPage() {
             </p>
           </div>
 
-          {/* Highlight 2: Findings Table */}
-          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+          <div className="rounded-[12px] border border-hairline bg-white p-6 lg:col-span-7">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent-text">
               Highlight 02 · Prioritised Findings
             </p>
             <div className="mt-3 overflow-x-auto">
@@ -99,9 +92,8 @@ export default function SampleReportPage() {
             </div>
           </div>
 
-          {/* Highlight 3: Cost Savings Map */}
-          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+          <div className="rounded-[12px] border border-hairline bg-white p-6 lg:col-span-6">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent-text">
               Highlight 03 · Cost Savings Map
             </p>
             <div className="mt-3 overflow-x-auto">
@@ -115,7 +107,7 @@ export default function SampleReportPage() {
                       <td className="py-2.5 pr-3 font-medium text-ink">
                         {row.item}
                       </td>
-                      <td className="whitespace-nowrap py-2.5 text-right font-mono text-xs font-medium text-accent">
+                      <td className="whitespace-nowrap py-2.5 text-right font-mono text-xs font-semibold text-accent-text">
                         {row.estimatedSavingsUsd}
                       </td>
                     </tr>
@@ -125,9 +117,8 @@ export default function SampleReportPage() {
             </div>
           </div>
 
-          {/* Highlight 4: Remediation Roadmap */}
-          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+          <div className="rounded-[12px] border border-hairline bg-white p-6 lg:col-span-6">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent-text">
               Highlight 04 · Remediation Roadmap
             </p>
             <div className="mt-3 divide-y divide-hairline">
@@ -147,28 +138,23 @@ export default function SampleReportPage() {
         </div>
       </Section>
 
-      <Section>
+      <Section tone="white">
         <Eyebrow>Report Blueprint</Eyebrow>
         <div className="mt-4">
           <ReportStructureDiagram />
         </div>
       </Section>
 
-      <Section noBorder>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-border-strong bg-elevated p-6">
-          <p className="font-serif text-xl font-medium text-ink">
+      <Section tone="soft" noBorder>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-hairline bg-white p-6 shadow-sm">
+          <p className="text-xl font-bold text-ink">
             Want this report for your own cloud account?
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/request-audit"
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-            >
-              Request an audit
-            </Link>
+            <OpenAuditButton>Request an audit</OpenAuditButton>
             <Link
               href="/contact"
-              className="rounded-[5px] border border-border-strong bg-paper px-5 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
+              className="rounded-[8px] border border-border-strong bg-soft px-5 py-3 text-sm font-medium text-ink hover:bg-white"
             >
               Book a free 15-minute call
             </Link>

@@ -108,7 +108,7 @@ export function AuditRequestForm() {
   };
 
   return (
-    <div className="rounded-[6px] border border-border-strong bg-elevated p-6 sm:p-8">
+    <div className="rounded-[12px] border border-hairline bg-white p-6 shadow-sm sm:p-8">
       <div
         aria-label="Form progress"
         className="mb-6 grid grid-cols-2 gap-2 border-b border-hairline pb-4"
@@ -124,12 +124,12 @@ export function AuditRequestForm() {
                 if (index < step) setStep(index as 0 | 1);
               }}
               disabled={index > step}
-              className={`rounded-[4px] border px-3 py-2 text-left font-mono text-xs transition-colors ${
+              className={`rounded-[8px] border px-3 py-2 text-left font-mono text-xs transition-colors ${
                 active
-                  ? 'border-accent bg-accent-tint font-medium text-accent'
+                  ? 'border-accent bg-accent-tint font-medium text-accent-text'
                   : completed
-                    ? 'border-hairline bg-paper text-ink hover:border-border-strong'
-                    : 'border-transparent bg-subtle/50 text-ink-muted'
+                    ? 'border-hairline bg-soft text-ink hover:border-border-strong'
+                    : 'border-transparent bg-soft/50 text-ink-muted'
               }`}
             >
               {label}
@@ -163,10 +163,10 @@ export function AuditRequestForm() {
                   type="text"
                   placeholder="Acme Labs"
                   {...register('company')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
                 />
                 {errors.company && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">{errors.company.message}</p>
+                  <p className="mt-1 text-xs text-[#991B1B]">{errors.company.message}</p>
                 )}
               </div>
 
@@ -175,17 +175,17 @@ export function AuditRequestForm() {
                   htmlFor="contactEmail"
                   className="block text-sm font-medium text-ink"
                 >
-                  Work email <span className="text-[#8C1D18]">*</span>
+                  Work email <span className="text-[#991B1B]">*</span>
                 </label>
                 <input
                   id="contactEmail"
                   type="email"
                   placeholder="name@workdomain.in"
                   {...register('contactEmail')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
                 />
                 {errors.contactEmail && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
+                  <p className="mt-1 text-xs text-[#991B1B]">
                     {errors.contactEmail.message}
                   </p>
                 )}
@@ -194,7 +194,7 @@ export function AuditRequestForm() {
 
             <fieldset>
               <legend className="text-sm font-medium text-ink">
-                Cloud provider(s) <span className="text-[#8C1D18]">*</span>
+                Cloud provider(s) <span className="text-[#991B1B]">*</span>
               </legend>
               <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {CLOUD_PROVIDERS.map((provider) => {
@@ -202,17 +202,17 @@ export function AuditRequestForm() {
                   return (
                     <label
                       key={provider}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2.5 text-sm transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2.5 text-sm transition-colors ${
                         checked
                           ? 'border-accent bg-accent-tint font-medium text-ink'
-                          : 'border-hairline bg-paper text-ink-secondary hover:border-border-strong'
+                          : 'border-hairline bg-soft/60 text-ink-secondary hover:border-border-strong'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleArrayValue('cloudProviders', provider)}
-                        className="h-4 w-4 accent-[#0E7C66]"
+                        className="h-4 w-4 accent-[#0A8FA8]"
                       />
                       <span>{provider}</span>
                     </label>
@@ -220,7 +220,7 @@ export function AuditRequestForm() {
                 })}
               </div>
               {errors.cloudProviders && (
-                <p className="mt-1.5 text-xs text-[#8C1D18]">
+                <p className="mt-1.5 text-xs text-[#991B1B]">
                   {errors.cloudProviders.message}
                 </p>
               )}
@@ -244,7 +244,7 @@ export function AuditRequestForm() {
                   id="contactName"
                   type="text"
                   {...register('contactName')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 />
               </div>
               <div>
@@ -256,7 +256,7 @@ export function AuditRequestForm() {
                   type="text"
                   placeholder="https://"
                   {...register('website')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 />
               </div>
             </div>
@@ -272,7 +272,7 @@ export function AuditRequestForm() {
                 <select
                   id="monthlySpendRange"
                   {...register('monthlySpendRange')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 >
                   <option value="">Skip / Select range</option>
                   {MONTHLY_SPEND_RANGES.map((range) => (
@@ -289,7 +289,7 @@ export function AuditRequestForm() {
                 <select
                   id="teamSize"
                   {...register('teamSize')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 >
                   <option value="">Skip / Select size</option>
                   {TEAM_SIZE_RANGES.map((size) => (
@@ -311,17 +311,17 @@ export function AuditRequestForm() {
                   return (
                     <label
                       key={area.id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2 text-xs transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 text-xs transition-colors ${
                         checked
                           ? 'border-accent bg-accent-tint font-medium text-ink'
-                          : 'border-hairline bg-paper text-ink-secondary'
+                          : 'border-hairline bg-soft/60 text-ink-secondary'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleArrayValue('areasOfInterest', area.id)}
-                        className="h-4 w-4 accent-[#0E7C66]"
+                        className="h-4 w-4 accent-[#0A8FA8]"
                       />
                       <span>{area.label}</span>
                     </label>
@@ -340,7 +340,7 @@ export function AuditRequestForm() {
                   type="text"
                   placeholder="Who grants read-only access"
                   {...register('accessContact')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 />
               </div>
               <div>
@@ -355,7 +355,7 @@ export function AuditRequestForm() {
                   type="text"
                   placeholder="Timezone + best hours"
                   {...register('preferredCallTime')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
                 />
               </div>
             </div>
@@ -369,16 +369,16 @@ export function AuditRequestForm() {
                 rows={2}
                 placeholder="Any context on your stack or bill"
                 {...register('notes')}
-                className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
               />
             </div>
 
-            <div className="rounded-[4px] border border-hairline bg-paper p-3.5">
+            <div className="rounded-[8px] border border-hairline bg-soft p-3.5">
               <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink-secondary">
                 <input
                   type="checkbox"
                   {...register('consent')}
-                  className="mt-0.5 h-4 w-4 accent-[#0E7C66]"
+                  className="mt-0.5 h-4 w-4 accent-[#0A8FA8]"
                 />
                 <span>
                   I agree to the{' '}
@@ -389,7 +389,7 @@ export function AuditRequestForm() {
                 </span>
               </label>
               {errors.consent && (
-                <p className="mt-1 text-xs text-[#8C1D18]">{errors.consent.message}</p>
+                <p className="mt-1 text-xs text-[#991B1B]">{errors.consent.message}</p>
               )}
             </div>
 
@@ -399,7 +399,7 @@ export function AuditRequestForm() {
                 onExpire={handleTurnstileExpire}
               />
               {errors.turnstileToken && (
-                <p className="mt-1 text-xs text-[#8C1D18]">
+                <p className="mt-1 text-xs text-[#991B1B]">
                   {errors.turnstileToken.message}
                 </p>
               )}
@@ -410,7 +410,7 @@ export function AuditRequestForm() {
         {serverError && (
           <div
             role="alert"
-            className="rounded-[4px] border border-[#E5B8B5] bg-[#FBEAEA] px-4 py-3 text-sm text-[#8C1D18]"
+            className="rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
           >
             {serverError}
           </div>
@@ -421,7 +421,7 @@ export function AuditRequestForm() {
             <button
               type="button"
               onClick={() => setStep(0)}
-              className="rounded-[5px] border border-border-strong bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
+              className="rounded-[8px] border border-border-strong bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:bg-white"
             >
               Back
             </button>
@@ -435,7 +435,7 @@ export function AuditRequestForm() {
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+              className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
             >
               Continue
             </button>
@@ -443,7 +443,7 @@ export function AuditRequestForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+              className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
             >
               {isSubmitting ? 'Submitting…' : 'Request an audit'}
             </button>

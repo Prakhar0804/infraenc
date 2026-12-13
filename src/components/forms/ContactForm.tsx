@@ -64,20 +64,20 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-[6px] border border-accent-border bg-accent-tint p-6">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
+      <div className="rounded-[12px] border border-accent-border bg-accent-tint p-6">
+        <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
           Message received
         </p>
-        <h3 className="mt-2 font-serif text-xl font-medium text-ink">
+        <h3 className="mt-2 text-xl font-semibold text-ink">
           Thank you for reaching out
         </h3>
         <p className="mt-2 text-sm text-ink-secondary">
-          One of our founders will reply within 1 business day.
+          A founder will reply within 1 business day.
         </p>
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="mt-4 rounded-[5px] border border-border-strong bg-paper px-4 py-2 text-xs font-medium text-ink"
+          className="mt-4 rounded-[8px] border border-border-strong bg-white px-4 py-2 text-xs font-medium text-ink"
         >
           Send another message
         </button>
@@ -89,7 +89,7 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-4 rounded-[6px] border border-border-strong bg-elevated p-6"
+      className="space-y-4 rounded-[12px] border border-hairline bg-white p-6 shadow-sm"
     >
       <div className="hidden" aria-hidden="true">
         <label htmlFor="contact-honeypot">Leave blank</label>
@@ -99,30 +99,30 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className="block text-sm font-medium text-ink">
-            Name <span className="text-[#8C1D18]">*</span>
+            Name <span className="text-[#991B1B]">*</span>
           </label>
           <input
             id="contact-name"
             type="text"
             {...register('name')}
-            className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+            className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
           />
           {errors.name && (
-            <p className="mt-1 text-xs text-[#8C1D18]">{errors.name.message}</p>
+            <p className="mt-1 text-xs text-[#991B1B]">{errors.name.message}</p>
           )}
         </div>
         <div>
           <label htmlFor="contact-email" className="block text-sm font-medium text-ink">
-            Work email <span className="text-[#8C1D18]">*</span>
+            Work email <span className="text-[#991B1B]">*</span>
           </label>
           <input
             id="contact-email"
             type="email"
             {...register('email')}
-            className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+            className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
           />
           {errors.email && (
-            <p className="mt-1 text-xs text-[#8C1D18]">{errors.email.message}</p>
+            <p className="mt-1 text-xs text-[#991B1B]">{errors.email.message}</p>
           )}
         </div>
       </div>
@@ -135,36 +135,36 @@ export function ContactForm() {
           id="contact-company"
           type="text"
           {...register('company')}
-          className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+          className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
         />
       </div>
 
       <div>
         <label htmlFor="contact-message" className="block text-sm font-medium text-ink">
-          Message <span className="text-[#8C1D18]">*</span>
+          Message <span className="text-[#991B1B]">*</span>
         </label>
         <textarea
           id="contact-message"
           rows={4}
           {...register('message')}
-          className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+          className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
         />
         {errors.message && (
-          <p className="mt-1 text-xs text-[#8C1D18]">{errors.message.message}</p>
+          <p className="mt-1 text-xs text-[#991B1B]">{errors.message.message}</p>
         )}
       </div>
 
       <div>
         <TurnstileWidget onVerify={handleVerify} onExpire={handleExpire} />
         {errors.turnstileToken && (
-          <p className="mt-1 text-xs text-[#8C1D18]">
+          <p className="mt-1 text-xs text-[#991B1B]">
             {errors.turnstileToken.message}
           </p>
         )}
       </div>
 
       {serverError && (
-        <p role="alert" className="text-xs text-[#8C1D18]">
+        <p role="alert" className="text-xs text-[#991B1B]">
           {serverError}
         </p>
       )}
@@ -172,7 +172,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+        className="rounded-[8px] bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
       >
         {isSubmitting ? 'Sending…' : 'Send message'}
       </button>

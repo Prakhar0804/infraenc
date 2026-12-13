@@ -88,14 +88,14 @@ export function TurnstileWidget({ onVerify, onExpire }: TurnstileWidgetProps) {
 
   if (scriptFailed && isTestKey) {
     return (
-      <div className="rounded-[4px] border border-hairline bg-subtle px-4 py-3 text-xs text-ink-secondary">
+      <div className="rounded-[8px] border border-hairline bg-soft px-4 py-3 text-xs text-ink-secondary">
         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
           Turnstile test mode (offline fallback)
         </p>
         <button
           type="button"
           onClick={() => onVerify('XXXX.DUMMY.TOKEN.XXXX')}
-          className="mt-2 rounded-[4px] border border-border-strong bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-accent"
+          className="mt-2 rounded-[6px] border border-border-strong bg-white px-3 py-1.5 font-mono text-xs text-ink hover:border-accent"
         >
           Confirm human check (test key)
         </button>

@@ -2,14 +2,14 @@ import { sampleReport, type SeverityLevel } from '@content/sample-report.data';
 
 export function SeverityBadge({ level }: { level: SeverityLevel }) {
   const styles: Record<SeverityLevel, string> = {
-    HIGH: 'border-[#E5B8B5] bg-[#FBEAEA] text-[#8C1D18]',
-    MEDIUM: 'border-[#E6CF91] bg-[#FEF6DF] text-[#854D0E]',
-    LOW: 'border-[#B6D9CE] bg-[#E6F3EF] text-[#175447]',
+    HIGH: 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
+    MEDIUM: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+    LOW: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]',
   };
 
   return (
     <span
-      className={`inline-block rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] ${styles[level]}`}
+      className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] ${styles[level]}`}
     >
       {level}
     </span>
@@ -29,11 +29,10 @@ export function ReportExcerpt({ compact = false }: ReportExcerptProps) {
     : sampleReport.costSavingsMap;
 
   return (
-    <div className="overflow-hidden rounded-[6px] border border-border-strong bg-elevated">
-      {/* Document chrome header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-subtle px-4 py-2.5 sm:px-5">
+    <div className="overflow-hidden rounded-[12px] border border-hairline bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-soft px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-[4px] border border-accent-border bg-accent-tint px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-accent">
+          <span className="rounded-full border border-accent-border bg-accent-tint px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-accent-text">
             {sampleReport.bannerLabel}
           </span>
           <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
@@ -41,20 +40,14 @@ export function ReportExcerpt({ compact = false }: ReportExcerptProps) {
           </span>
         </div>
         <span className="font-mono text-[11px] text-ink-secondary">
-          AWS · Fictional report sheet
+          AWS · Sample sheet
         </span>
       </div>
 
-      {/* Findings snippet */}
       <div className="p-4 sm:p-5">
-        <div className="mb-2.5 flex items-baseline justify-between gap-2">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted">
-            Prioritised Findings
-          </p>
-          <span className="font-mono text-[11px] text-ink-muted">
-            By severity
-          </span>
-        </div>
+        <p className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted">
+          Prioritised Findings
+        </p>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
@@ -91,8 +84,7 @@ export function ReportExcerpt({ compact = false }: ReportExcerptProps) {
         </div>
       </div>
 
-      {/* Cost savings map snippet */}
-      <div className="border-t border-hairline bg-paper/70 p-4 sm:p-5">
+      <div className="border-t border-hairline bg-soft/60 p-4 sm:p-5">
         <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted">
           Cost Savings Map
         </p>
@@ -105,7 +97,7 @@ export function ReportExcerpt({ compact = false }: ReportExcerptProps) {
                     {row.id}
                   </td>
                   <td className="py-2 pr-3 font-medium text-ink">{row.item}</td>
-                  <td className="whitespace-nowrap py-2 text-right font-mono text-xs font-medium text-accent">
+                  <td className="whitespace-nowrap py-2 text-right font-mono text-xs font-semibold text-accent-text">
                     {row.estimatedSavingsUsd}
                   </td>
                 </tr>

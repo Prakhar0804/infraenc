@@ -1,0 +1,43 @@
+---
+title: "Five cloud alerts every software startup should set up first"
+description: "The minimum alert baseline that catches full disks, exhausted database pools, and failing jobs before customers notice."
+publishedAt: "2026-12-09"
+author: "InfraEnc Engineering"
+tags: ["monitoring", "alerts", "reliability"]
+---
+
+Early engineering teams often configure one CPU alarm on their API server and stop there. CPU spikes rarely take down a SaaS product by themselves—silent resource exhaustion does.
+
+Before adopting complex observability platforms, put five concrete alerts in place across your cloud account.
+
+## 1. Database free storage space
+
+When a managed Postgres or MySQL instance fills its disk, writes freeze immediately and recovery often requires emergency storage scaling under downtime pressure.
+
+- **Warning threshold:** 20% free storage remaining.
+- **Critical page:** 10% free storage remaining.
+
+## 2. Database connection pool saturation
+
+Traffic bursts or leaked connections in application workers frequently exhaust `max_connections` while CPU stays low.
+
+Alert when active database connections exceed **80%** of your instance limit for five consecutive minutes.
+
+## 3. Load balancer HTTP 5xx rate
+
+Application crashes or bad deployments show up fastest at the edge load balancer.
+
+Alert on sustained **5xx responses** rather than a single transient spike, and route directly to the team channel owning deploys.
+
+## 4. Dead-letter queue (DLQ) message depth
+
+Background workers—billing webhooks, email dispatch, report generation—fail quietly when failed jobs move to a dead-letter queue nobody checks.
+
+Set an alarm whenever `ApproximateNumberOfMessagesVisible > 0` on production dead-letter queues.
+
+## 5. Billing anomaly / daily budget threshold
+
+A runaway retry loop or forgotten test cluster can double a startup's monthly cloud bill over a weekend.
+
+Enable native cloud budget notifications at **50%**, **80%**, and **100%** of expected monthly spend, delivered to both an engineering lead and finance.
+

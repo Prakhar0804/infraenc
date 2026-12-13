@@ -11,16 +11,14 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <Section noBorder>
+    <Section tone="white" noBorder>
       <article className="mx-auto max-w-[65ch]">
-        <div className="mb-5 rounded-[4px] border border-[#E6CF91] bg-[#FEF6DF] px-4 py-2 font-mono text-xs text-[#854D0E]">
+        <div className="mb-5 rounded-[8px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2 font-mono text-xs text-[#92400E]">
           Draft document · Have a lawyer review before launch.
         </div>
 
         <Eyebrow>Legal · Draft</Eyebrow>
-        <h1 className="mt-2 font-serif text-3xl font-medium text-ink">
-          Privacy Policy
-        </h1>
+        <h1 className="mt-2 text-3xl font-bold text-ink">Privacy Policy</h1>
 
         <div className="prose-editorial mt-6">
           <h2>1. Information collected</h2>
@@ -46,7 +44,11 @@ export default function PrivacyPage() {
           <h2>4. Your rights</h2>
           <p>
             You may request access, correction, or deletion of your data at any
-            time{siteConfig.brand.contactEmail ? ` via ${siteConfig.brand.contactEmail}` : ' via our contact page'}.
+            time
+            {siteConfig.brand.contactEmail
+              ? ` via ${siteConfig.brand.contactEmail}`
+              : ' via our contact page'}
+            .
           </p>
         </div>
       </article>

@@ -35,9 +35,9 @@ export function SampleReportGateForm() {
 
   if (unlocked) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-accent-border bg-accent-tint p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-accent-border bg-accent-tint p-5">
         <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
             Ready
           </p>
           <p className="mt-0.5 text-sm text-ink">
@@ -47,7 +47,7 @@ export function SampleReportGateForm() {
         <a
           href="/samples/InfraEnc_Sample_Report.pdf"
           download="InfraEnc_Sample_Report.pdf"
-          className="inline-flex items-center gap-2 rounded-[5px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+          className="inline-flex items-center gap-2 rounded-[8px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
         >
           <FileDown className="h-4 w-4" />
           Download full sample report (PDF)
@@ -59,11 +59,11 @@ export function SampleReportGateForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[6px] border border-hairline bg-elevated p-5 sm:p-6"
+      className="rounded-[12px] border border-hairline bg-white p-5 shadow-sm sm:p-6"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-muted">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-text">
             Full PDF Copy
           </p>
           <p className="mt-1 text-sm text-ink-secondary">
@@ -83,7 +83,7 @@ export function SampleReportGateForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@workdomain.in"
-              className="mt-1 w-full rounded-[4px] border border-border-strong bg-paper px-3 py-2 text-sm text-ink"
+              className="mt-1 w-full rounded-[8px] border border-border-strong bg-white px-3 py-2 text-sm text-ink"
             />
           </div>
           <div className="flex-1">
@@ -96,20 +96,20 @@ export function SampleReportGateForm() {
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="Optional"
-              className="mt-1 w-full rounded-[4px] border border-border-strong bg-paper px-3 py-2 text-sm text-ink"
+              className="mt-1 w-full rounded-[8px] border border-border-strong bg-white px-3 py-2 text-sm text-ink"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-[5px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
             <FileDown className="h-4 w-4" />
             {loading ? 'Preparing…' : 'Download full sample report (PDF)'}
           </button>
         </div>
       </div>
-      {error && <p className="mt-2 text-xs text-[#8C1D18]">{error}</p>}
+      {error && <p className="mt-2 text-xs text-[#991B1B]">{error}</p>}
     </form>
   );
 }

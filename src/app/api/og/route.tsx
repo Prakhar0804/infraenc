@@ -17,10 +17,10 @@ export async function GET(request: Request) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#F7F5F0',
-          color: '#14171F',
+          backgroundColor: '#0B1F3A',
+          color: '#F8FAFC',
           padding: '64px 72px',
-          border: '16px solid #14171F',
+          border: '12px solid #0A8FA8',
         }}
       >
         <div
@@ -28,19 +28,19 @@ export async function GET(request: Request) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderBottom: '2px solid #E3DFD6',
+            borderBottom: '2px solid #1E3A5F',
             paddingBottom: '24px',
           }}
         >
-          <div style={{ fontSize: 34, fontFamily: 'Georgia, serif', fontWeight: 500 }}>
+          <div style={{ fontSize: 34, fontFamily: 'sans-serif', fontWeight: 700 }}>
             InfraEnc
           </div>
           <div
             style={{
               fontSize: 18,
-              color: '#0E7C66',
+              color: '#38BDF8',
               fontFamily: 'monospace',
-              letterSpacing: '0.06em',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
             }}
           >
@@ -50,11 +50,11 @@ export async function GET(request: Request) {
 
         <div
           style={{
-            fontSize: 54,
-            lineHeight: 1.15,
-            fontFamily: 'Georgia, serif',
-            fontWeight: 500,
-            maxWidth: '920px',
+            fontSize: 52,
+            lineHeight: 1.16,
+            fontFamily: 'sans-serif',
+            fontWeight: 700,
+            maxWidth: '940px',
           }}
         >
           {title}
@@ -64,10 +64,10 @@ export async function GET(request: Request) {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            borderTop: '2px solid #E3DFD6',
+            borderTop: '2px solid #1E3A5F',
             paddingTop: '24px',
             fontSize: 20,
-            color: '#4A505C',
+            color: '#CBD5E1',
             fontFamily: 'monospace',
           }}
         >
@@ -82,4 +82,3 @@ export async function GET(request: Request) {
     }
   );
 }
-

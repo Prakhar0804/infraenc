@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { AuditProcessDiagram } from '@/components/diagrams/AuditProcessDiagram';
 import { ReportStructureDiagram } from '@/components/diagrams/ReportStructureDiagram';
+import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export const metadata: Metadata = {
   title: 'How it works',
@@ -41,37 +42,32 @@ const STEPS = [
 export default function HowItWorksPage() {
   return (
     <>
-      <Section className="bg-blueprint-grid">
+      <Section tone="soft" className="bg-cloud-grid">
         <Eyebrow>Process</Eyebrow>
-        <h1 className="mt-2 max-w-2xl font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.5rem]">
+        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
           Four steps in 5 to 10 working days
         </h1>
         <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
           Clear timeline, read-only permissions, and zero interruption to shipping.
         </p>
         <div className="mt-6">
-          <Link
-            href="/request-audit"
-            className="inline-block rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            Request an audit
-          </Link>
+          <OpenAuditButton>Request an audit</OpenAuditButton>
         </div>
       </Section>
 
-      <Section>
+      <Section tone="white">
         <AuditProcessDiagram />
 
-        <div className="mt-8 divide-y divide-hairline border-t border-b border-hairline">
+        <div className="mt-8 divide-y divide-hairline rounded-[12px] border border-hairline bg-white px-5">
           {STEPS.map((step) => (
             <div
               key={step.num}
               className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
             >
-              <div className="font-mono text-xs text-accent sm:col-span-2">
+              <div className="font-mono text-xs font-medium text-accent-text sm:col-span-2">
                 {step.num} · {step.timing}
               </div>
-              <h2 className="font-serif text-xl font-medium text-ink sm:col-span-4">
+              <h2 className="text-lg font-semibold text-ink sm:col-span-4">
                 {step.title}
               </h2>
               <p className="text-sm text-ink-secondary sm:col-span-6">
@@ -82,7 +78,7 @@ export default function HowItWorksPage() {
         </div>
       </Section>
 
-      <Section>
+      <Section tone="soft">
         <ReportStructureDiagram />
         <p className="mt-4 text-xs text-ink-secondary">
           Full access and deletion rules are covered on our{' '}
@@ -93,21 +89,16 @@ export default function HowItWorksPage() {
         </p>
       </Section>
 
-      <Section noBorder>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-border-strong bg-elevated p-6">
-          <p className="font-serif text-xl font-medium text-ink">
-            Ready to start or inspect the sample output?
+      <Section tone="white" noBorder>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-hairline bg-soft p-6">
+          <p className="text-xl font-bold text-ink">
+            Ready to start or inspect sample output?
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/request-audit"
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-            >
-              Request an audit
-            </Link>
+            <OpenAuditButton>Request an audit</OpenAuditButton>
             <Link
               href="/sample-report"
-              className="rounded-[5px] border border-border-strong bg-paper px-5 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
+              className="rounded-[8px] border border-border-strong bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink"
             >
               See a sample report
             </Link>

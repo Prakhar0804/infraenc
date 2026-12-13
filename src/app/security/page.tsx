@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { siteConfig } from '@content/site.config';
 import { Section, Eyebrow } from '@/components/ui/Section';
 import { ReadOnlyAccessDiagram } from '@/components/diagrams/ReadOnlyAccessDiagram';
+import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export const metadata: Metadata = {
   title: 'Security & data handling',
@@ -37,57 +37,47 @@ const RULES = [
 export default function SecurityPage() {
   return (
     <>
-      <Section className="bg-blueprint-grid">
+      <Section tone="soft" className="bg-cloud-grid">
         <Eyebrow>Access &amp; Data Handling</Eyebrow>
-        <h1 className="mt-2 max-w-2xl font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.5rem]">
+        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
           Read-only access. Revoked in 2 days. Deleted in 30.
         </h1>
         <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
           Clear technical and contractual guardrails for your cloud account.
         </p>
         <div className="mt-6">
-          <Link
-            href="/request-audit"
-            className="inline-block rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            Request an audit
-          </Link>
+          <OpenAuditButton>Request an audit</OpenAuditButton>
         </div>
       </Section>
 
-      <Section dark>
+      <Section tone="navy">
         <ReadOnlyAccessDiagram />
       </Section>
 
-      <Section>
+      <Section tone="white">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {RULES.map((rule) => (
             <div
               key={rule.code}
-              className="rounded-[6px] border border-hairline bg-elevated p-5"
+              className="rounded-[12px] border border-hairline bg-soft/60 p-6"
             >
-              <p className="font-mono text-xs text-accent">{rule.code}</p>
-              <h2 className="mt-1.5 font-serif text-xl font-medium text-ink">
-                {rule.title}
-              </h2>
+              <p className="font-mono text-xs font-medium text-accent-text">
+                {rule.code}
+              </p>
+              <h2 className="mt-1.5 text-lg font-bold text-ink">{rule.title}</h2>
               <p className="mt-2 text-sm text-ink-secondary">{rule.body}</p>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section noBorder>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-border-strong bg-elevated p-6">
+      <Section tone="soft" noBorder>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-hairline bg-white p-6">
           <p className="max-w-xl text-sm text-ink-secondary">
             InfraEnc performs infrastructure audits only—not penetration testing or
             SOC 2 / ISO 27001 certification.
           </p>
-          <Link
-            href="/request-audit"
-            className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            Request an audit
-          </Link>
+          <OpenAuditButton>Request an audit</OpenAuditButton>
         </div>
       </Section>
     </>

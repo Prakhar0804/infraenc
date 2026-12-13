@@ -10,16 +10,14 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <Section noBorder>
+    <Section tone="white" noBorder>
       <article className="mx-auto max-w-[65ch]">
-        <div className="mb-5 rounded-[4px] border border-[#E6CF91] bg-[#FEF6DF] px-4 py-2 font-mono text-xs text-[#854D0E]">
+        <div className="mb-5 rounded-[8px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2 font-mono text-xs text-[#92400E]">
           Draft document · Have a lawyer review before launch.
         </div>
 
         <Eyebrow>Legal · Draft</Eyebrow>
-        <h1 className="mt-2 font-serif text-3xl font-medium text-ink">
-          Terms of Service
-        </h1>
+        <h1 className="mt-2 text-3xl font-bold text-ink">Terms of Service</h1>
 
         <div className="prose-editorial mt-6">
           <h2>1. Scope</h2>

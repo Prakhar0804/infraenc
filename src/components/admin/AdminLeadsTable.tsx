@@ -79,28 +79,28 @@ export function AdminLeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+          <p className="font-mono text-xs uppercase tracking-[0.06em] text-accent-text">
             Lead Tracker
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-medium text-ink">
+          <h1 className="mt-1 text-3xl font-bold text-ink">
             Submitted Audit Requests ({leads.length})
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {message && (
-            <span className="font-mono text-xs text-accent">{message}</span>
+            <span className="font-mono text-xs text-accent-text">{message}</span>
           )}
           <a
             href="/api/admin/leads/export"
-            className="rounded-[5px] border border-border-strong bg-elevated px-4 py-2 text-xs font-medium text-ink hover:bg-subtle"
+            className="rounded-[8px] border border-border-strong bg-white px-4 py-2 text-xs font-medium text-ink hover:bg-soft"
           >
             Export CSV
           </a>
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-[5px] border border-hairline bg-paper px-4 py-2 text-xs text-ink-secondary hover:bg-subtle"
+            className="rounded-[8px] border border-hairline bg-soft px-4 py-2 text-xs text-ink-secondary hover:bg-white"
           >
             Sign out
           </button>
@@ -108,14 +108,14 @@ export function AdminLeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
       </div>
 
       {leads.length === 0 ? (
-        <div className="rounded-[6px] border border-hairline bg-elevated p-8 text-sm text-ink-secondary">
+        <div className="rounded-[12px] border border-hairline bg-white p-8 text-sm text-ink-secondary">
           No audit requests submitted yet.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[6px] border border-hairline bg-elevated">
+        <div className="overflow-x-auto rounded-[12px] border border-hairline bg-white">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border-strong bg-subtle/60 text-xs font-medium text-ink-muted">
+              <tr className="border-b border-border-strong bg-soft text-xs font-medium text-ink-muted">
                 <th className="px-4 py-3 font-mono uppercase tracking-[0.06em]">
                   Date
                 </th>
@@ -151,7 +151,7 @@ export function AdminLeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       Call: {lead.preferredCallTime}
                     </p>
                     {lead.notes && (
-                      <p className="mt-2 rounded-[4px] border border-hairline bg-paper p-2 text-xs text-ink-secondary">
+                      <p className="mt-2 rounded-[8px] border border-hairline bg-soft p-2 text-xs text-ink-secondary">
                         {lead.notes}
                       </p>
                     )}
@@ -174,7 +174,7 @@ export function AdminLeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       onChange={(e) =>
                         updateLead(lead.id, { status: e.target.value })
                       }
-                      className="rounded-[4px] border border-border-strong bg-paper px-2.5 py-1.5 font-mono text-xs text-ink"
+                      className="rounded-[8px] border border-border-strong bg-white px-2.5 py-1.5 font-mono text-xs text-ink"
                     >
                       {LEAD_STATUSES.map((status) => (
                         <option key={status} value={status}>
@@ -194,7 +194,7 @@ export function AdminLeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                         }
                       }}
                       placeholder="Add follow-up notes (saves on blur)…"
-                      className="w-full rounded-[4px] border border-hairline bg-paper px-2.5 py-1.5 text-xs text-ink"
+                      className="w-full rounded-[8px] border border-hairline bg-white px-2.5 py-1.5 text-xs text-ink"
                     />
                   </td>
                 </tr>

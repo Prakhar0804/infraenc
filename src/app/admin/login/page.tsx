@@ -35,15 +35,14 @@ export default function AdminLoginPage() {
 
   return (
     <section className="mx-auto max-w-md px-5 py-20">
-      <div className="rounded-[6px] border border-border-strong bg-elevated p-7">
-        <p className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+      <div className="rounded-[12px] border border-hairline bg-white p-7 shadow-sm">
+        <p className="font-mono text-xs uppercase tracking-[0.06em] text-accent-text">
           Internal Access
         </p>
-        <h1 className="mt-2 font-serif text-2xl font-medium text-ink">
-          InfraEnc Admin
-        </h1>
+        <h1 className="mt-2 text-2xl font-bold text-ink">InfraEnc Admin</h1>
         <p className="mt-2 text-xs text-ink-secondary">
-          Enter the password configured in <code className="font-mono">ADMIN_PASSWORD</code>.
+          Enter the password configured in{' '}
+          <code className="font-mono">ADMIN_PASSWORD</code>.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -57,12 +56,12 @@ export default function AdminLoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+              className="mt-1.5 w-full rounded-[8px] border border-border-strong bg-white px-3.5 py-2 text-sm text-ink"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-xs text-[#8C1D18]">
+            <p role="alert" className="text-xs text-[#991B1B]">
               {error}
             </p>
           )}
@@ -70,7 +69,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-[5px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+            className="w-full rounded-[8px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
@@ -79,4 +78,3 @@ export default function AdminLoginPage() {
     </section>
   );
 }
-

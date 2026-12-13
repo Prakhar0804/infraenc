@@ -1,6 +1,6 @@
 /**
  * Central content & feature configuration for InfraEnc.
- * Edit this file to update copy, pricing visibility, team profiles, packages,
+ * Edit this file to update copy, pricing visibility, team profiles, industries,
  * and proof sections. Never hard-code secrets here; use environment variables.
  */
 
@@ -31,8 +31,10 @@ export interface FaqItem {
 
 export interface AuditArea {
   slug: 'cost' | 'backups' | 'monitoring' | 'reliability';
+  eyebrow: string;
   title: string;
   shortTitle: string;
+  bentoSummary: string;
   homeProblem: string;
   summary: string;
   problemStatement: string;
@@ -49,6 +51,54 @@ export interface AuditArea {
   };
 }
 
+export interface IndustryProfile {
+  slug: 'saas' | 'fintech' | 'ecommerce';
+  name: string;
+  shortTitle: string;
+  eyebrow: string;
+  cardSummary: string;
+  headline: string;
+  intro: string;
+  commonGaps: {
+    area: string;
+    detail: string;
+  }[];
+  auditFocus: string[];
+}
+
+export interface TestimonialItem {
+  quote: string;
+  name: string;
+  role: string;
+  company: string;
+  linkedinUrl?: string;
+}
+
+export interface CertificationItem {
+  name: string;
+  issuer: string;
+}
+
+export interface ClientLogoItem {
+  name: string;
+  href?: string;
+}
+
+export interface CaseStudyItem {
+  slug: string;
+  client: string;
+  industry: string;
+  title: string;
+  summary: string;
+  metrics: { label: string; value: string }[];
+  details: string[];
+}
+
+export interface ExtraStatItem {
+  value: string;
+  label: string;
+}
+
 export const siteConfig = {
   brand: {
     name: 'InfraEnc',
@@ -57,8 +107,17 @@ export const siteConfig = {
       'InfraEnc reviews your AWS, Azure, or Google Cloud setup with read-only access and delivers a clear, prioritised report in 5 to 10 working days.',
     domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://infraenc.vercel.app',
     contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '',
+    bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || '',
     location: 'India · Serving startups in India, UK, and US',
     markets: ['India', 'United Kingdom', 'United States'],
+  },
+
+  announcementBar: {
+    enabled: true,
+    text: 'Founding-client audits open: first 3 to 5 clients get a reduced price.',
+    ctaLabel: 'Learn more →',
+    href: '/packages',
   },
 
   /**
@@ -66,14 +125,15 @@ export const siteConfig = {
    * Keep unverified proof sections hidden (`false`) until real evidence exists.
    */
   features: {
-    showTestimonials: false,
-    showCertifications: false,
-    showCaseStudies: false,
     showClientLogos: false,
+    showTestimonials: false,
+    showCaseStudies: false,
+    showCertifications: false,
+    showStats: false,
     showTeamPhotos: false,
-    showPrices: false, // When true, shows `From ...` prices per package
-    showPopularPackageLabel: false, // Enable only once real selection data exists
-    enableAnalytics: false, // Also controls cookie notice applicability
+    showPrices: false,
+    showPopularPackageLabel: false,
+    enableAnalytics: false,
     enableSampleReportEmailGate: true,
   },
 
@@ -89,52 +149,96 @@ export const siteConfig = {
   },
 
   /**
+   * Proof sections populated later when real evidence exists.
+   * Controlled strictly by `features.*` flags above.
+   */
+  clientLogos: [] as ClientLogoItem[],
+  testimonials: [] as TestimonialItem[],
+  certifications: [] as CertificationItem[],
+  caseStudies: [] as CaseStudyItem[],
+  extraStats: [] as ExtraStatItem[],
+
+  /**
    * Founders — add real profiles here when ready.
-   * Any entry missing name/role/bio is hidden automatically (never shows placeholders).
    */
   founders: [] as FounderProfile[],
 
   operatingModel: {
     summary:
-      'The founders handle scoping and final quality review. Technical checks are run by vetted independent cloud specialists under NDA.',
-    timeline: '5 to 10 working days after read-only access is verified.',
+      'Independent cloud specialists do the technical work under NDA, supervised by the founders.',
+    timeline: '5 to 10 working days',
     accessRemovalWindow: 'Within 2 days of report delivery.',
     dataDeletionWindow: 'Within 30 days of report delivery.',
     satisfactionPolicy:
-      'One free report revision included; if still unsatisfied, we refund 50% of the audit fee.',
+      'One free report revision included; if still unsatisfied, 50% refund.',
     foundingClientProgram: {
       enabled: true,
       title: 'Founding Client Program',
-      description:
-        "We're taking on our first 3 to 5 clients at a reduced price. In return we ask for honest feedback and, if you're happy, a testimonial.",
+      summary:
+        'First 3 to 5 clients get a reduced price for honest feedback and a testimonial.',
+      benefits: [
+        'Discounted 4-pillar audit',
+        'Founder scoping and review call',
+        'Case study only with consent',
+      ],
     },
   },
+
+  commitments: [
+    {
+      id: 'read-only',
+      title: 'Read-only access',
+      detail: 'Zero write access.',
+    },
+    {
+      id: 'nda',
+      title: 'NDA before work',
+      detail: 'Signed before start.',
+    },
+    {
+      id: 'scope',
+      title: 'Written scope',
+      detail: 'Fixed price first.',
+    },
+    {
+      id: 'revision',
+      title: 'One free revision',
+      detail: 'Or 50% refund.',
+    },
+  ],
+
+  auditNumbers: [
+    { value: '4', label: 'Areas reviewed' },
+    { value: '5', label: 'Written deliverables' },
+    { value: '5 to 10', label: 'Working days' },
+    { value: '15 min', label: 'Free intro call' },
+  ],
 
   reportDeliverables: [
     {
       code: 'D-01',
       title: 'Executive Summary',
-      detail: 'Health score and top actions for founders.',
+      detail: 'Health score and top priorities for founders.',
     },
     {
       code: 'D-02',
       title: 'Detailed Findings',
-      detail: 'Resource issues with severity and evidence.',
+      detail: 'Resource-level issues with severity and evidence.',
     },
     {
       code: 'D-03',
       title: 'Risk Matrix',
-      detail: 'Likelihood ranked against business impact.',
+      detail: 'Outage likelihood ranked against business impact.',
     },
     {
       code: 'D-04',
       title: 'Cost Savings Map',
-      detail: 'Safe spend cuts ordered by effort.',
+      detail: 'Safe monthly spend cuts ordered by effort.',
     },
     {
       code: 'D-05',
       title: 'Remediation Roadmap',
-      detail: '30/60/90-day plan plus one review call.',
+      detail: '30/60/90-day fix sequence plus a review call.',
     },
   ],
 
@@ -148,10 +252,13 @@ export const siteConfig = {
   auditAreas: [
     {
       slug: 'cost',
+      eyebrow: 'CUT THE WASTE',
       title: 'Cloud Cost & Spend Hygiene',
       shortTitle: 'Cost waste',
+      bentoSummary:
+        'Find idle compute, orphaned disks, unused static IPs, and missed savings plans.',
       homeProblem:
-        'Idle instances, unattached disks, unused IPs, and missed savings plans.',
+        'Idle servers, unattached disks, unused IPs, and missed savings plans.',
       summary:
         'Spot recurring waste across compute, storage, networking, and commitments.',
       problemStatement:
@@ -191,8 +298,11 @@ export const siteConfig = {
     },
     {
       slug: 'backups',
+      eyebrow: 'RECOVER FAST',
       title: 'Backups & Recovery Readiness',
-      shortTitle: 'Untested backups',
+      shortTitle: 'Backups',
+      bentoSummary:
+        'Verify automated schedules, retention windows, and tested staging restore paths.',
       homeProblem:
         'Snapshots enabled on paper, but retention is short or restores were never tested.',
       summary:
@@ -234,10 +344,13 @@ export const siteConfig = {
     },
     {
       slug: 'monitoring',
+      eyebrow: 'SEE PROBLEMS EARLY',
       title: 'Monitoring, Logging & Alerting',
-      shortTitle: 'Missing alerts',
+      shortTitle: 'Monitoring',
+      bentoSummary:
+        'Catch full disks, exhausted pools, and failing jobs before customers report them.',
       homeProblem:
-        'No disk or connection alarms, muted alert channels, or unbounded log bills.',
+        'No disk or connection alarms, muted channels, or unbounded log bills.',
       summary:
         'Ensure alerts catch real failures early without noisy false positives.',
       problemStatement:
@@ -277,8 +390,11 @@ export const siteConfig = {
     },
     {
       slug: 'reliability',
+      eyebrow: 'STAY ONLINE',
       title: 'Reliability & Single Points of Failure',
-      shortTitle: 'Single points of failure',
+      shortTitle: 'Reliability',
+      bentoSummary:
+        'Spot single-AZ databases, shallow health checks, and brittle scaling limits.',
       homeProblem:
         'Single-zone databases, broken health checks, and tight scaling limits.',
       summary:
@@ -319,6 +435,135 @@ export const siteConfig = {
       },
     },
   ] as AuditArea[],
+
+  industries: [
+    {
+      slug: 'saas',
+      name: 'SaaS Startups',
+      shortTitle: 'SaaS',
+      eyebrow: 'SOFTWARE',
+      cardSummary:
+        'Always-on staging clusters, single-AZ databases, and missing disk alarms.',
+      headline: 'Cloud infrastructure audits for SaaS startups',
+      intro:
+        'Product engineers ship fast, leaving behind non-production environments running 24/7, single-AZ databases, and muted alert channels.',
+      commonGaps: [
+        {
+          area: 'Always-on staging & preview environments',
+          detail: 'QA and dev clusters left on production-grade sizing overnight and on weekends.',
+        },
+        {
+          area: 'Database disk & connection blind spots',
+          detail: 'CPU alarms configured while storage exhaustion and connection saturation have none.',
+        },
+        {
+          area: 'Untested tenant database restores',
+          detail: 'Daily automated snapshots enabled without ever verifying restore duration.',
+        },
+      ],
+      auditFocus: [
+        'Non-prod compute scheduling and Savings Plan baseline review',
+        'Multi-AZ failover readiness on primary RDS / Cloud SQL instances',
+        'Dead-letter queue, 5xx rate, and storage saturation alerts',
+      ],
+    },
+    {
+      slug: 'fintech',
+      name: 'Fintech Startups',
+      shortTitle: 'Fintech',
+      eyebrow: 'FINTECH',
+      cardSummary:
+        'Short snapshot retention, single-region backups, and silent worker queues.',
+      headline: 'Cloud infrastructure audits for fintech teams',
+      intro:
+        'Financial and ledger workloads cannot tolerate silent queue failures, short snapshot retention, or unverified recovery runbooks.',
+      commonGaps: [
+        {
+          area: 'Short retention & missing deletion locks',
+          detail: 'Default 7-day database retention without cross-region copies or deletion protection.',
+        },
+        {
+          area: 'Silent background job failures',
+          detail: 'Webhook and settlement queues accumulating dead-letter messages with no alarm.',
+        },
+        {
+          area: 'Unbounded audit & debug log retention',
+          detail: 'Verbose logs retained indefinitely in hot storage without lifecycle policies.',
+        },
+      ],
+      auditFocus: [
+        'Point-in-time recovery, retention length, and staging restore drill checklist',
+        'Queue depth, worker latency, and database lock alerting',
+        'Multi-zone resilience across API, NAT gateways, and databases',
+      ],
+    },
+    {
+      slug: 'ecommerce',
+      name: 'E-commerce Brands',
+      shortTitle: 'E-commerce',
+      eyebrow: 'E-COMMERCE',
+      cardSummary:
+        'Tight scaling caps before sales spikes, stale volumes, and shallow health checks.',
+      headline: 'Cloud infrastructure audits for e-commerce teams',
+      intro:
+        'Campaign drops and seasonal sales quickly expose hard autoscaling ceilings, cache bottlenecks, and slow load-balancer failover.',
+      commonGaps: [
+        {
+          area: 'Tight scaling ceilings during launches',
+          detail: 'Worker or container autoscaling capped low or missing memory-based triggers.',
+        },
+        {
+          area: 'Shallow load balancer health checks',
+          detail: 'Health checks passing on static port checks while database connections stall.',
+        },
+        {
+          area: 'Accumulated media & snapshot clutter',
+          detail: 'Unattached block volumes and uncleaned object buckets raising storage bills.',
+        },
+      ],
+      auditFocus: [
+        'Autoscaling limits, readiness probes, and graceful shutdown review',
+        'CDN, load balancer, and database read-replica readiness checks',
+        'Orphaned storage cleanup and steady-state compute commitments',
+      ],
+    },
+  ] as IndustryProfile[],
+
+  sampleFindingsCards: [
+    {
+      id: 'EX-01',
+      pillar: 'Cost waste',
+      title: 'Non-prod & orphaned EBS',
+      summary: 'Fictional AWS SaaS account.',
+      metrics: [
+        { label: 'Idle', value: '2 clusters' },
+        { label: 'Unused', value: '1.8 TB' },
+        { label: 'Waste', value: '$1,103/mo' },
+      ],
+    },
+    {
+      id: 'EX-02',
+      pillar: 'Backups',
+      title: 'Untested 7-day snapshots',
+      summary: 'Fictional primary PostgreSQL.',
+      metrics: [
+        { label: 'Retention', value: '7 days' },
+        { label: 'Drills', value: '0 logged' },
+        { label: 'Severity', value: 'HIGH' },
+      ],
+    },
+    {
+      id: 'EX-03',
+      pillar: 'Reliability',
+      title: 'Single-AZ & no disk alert',
+      summary: 'Fictional production API.',
+      metrics: [
+        { label: 'Standby', value: 'Disabled' },
+        { label: 'Disk alarm', value: 'Missing' },
+        { label: 'Effort', value: '< 2 hours' },
+      ],
+    },
+  ],
 
   packages: [
     {
@@ -381,55 +626,64 @@ export const siteConfig = {
     {
       question: 'Do you change anything in our cloud account?',
       answer:
-        'No. We use strictly read-only permissions and make zero changes.',
+        'No. Read-only access only, zero changes.',
     },
     {
       question: 'Who reviews our infrastructure?',
       answer:
-        'Vetted specialists under NDA inspect your setup; founders review every report.',
+        'Vetted specialists under NDA; founders review everything.',
     },
     {
       question: 'Do you cover pen-testing or SOC 2?',
       answer:
-        'No. We audit cost, backups, alerts, and reliability only.',
+        'No. Cost, backups, alerts, and reliability only.',
     },
     {
       question: 'When do you remove access and data?',
       answer:
-        'Access is removed within 2 days of delivery; notes are deleted within 30.',
+        'Access removed in 2 days; notes deleted in 30.',
     },
     {
       question: 'How do pricing and revisions work?',
       answer:
-        'Fixed price quoted in 24 hours, with one free revision or a 50% refund.',
+        'Fixed quote in 24h; one free revision or 50% refund.',
     },
     {
       question: 'What happens after the audit?',
       answer:
-        'Execute the roadmap yourself, or after an audit we can help fix what we found.',
+        'Use the roadmap, or after an audit, we can help fix what we found.',
     },
   ] as FaqItem[],
 
   navigation: {
     header: [
-      { label: 'Services', href: '/services' },
+      { label: 'How it works', href: '/how-it-works' },
       { label: 'Packages', href: '/packages' },
       { label: 'Sample report', href: '/sample-report' },
-      { label: 'How it works', href: '/how-it-works' },
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
     ],
-    footerAudit: [
-      { label: 'Services', href: '/services' },
-      { label: 'Packages', href: '/packages' },
+    footerServices: [
+      { label: 'Cost waste', href: '/services/cost' },
+      { label: 'Backups & recovery', href: '/services/backups' },
+      { label: 'Monitoring & alerts', href: '/services/monitoring' },
+      { label: 'Reliability', href: '/services/reliability' },
+    ],
+    footerIndustries: [
+      { label: 'SaaS startups', href: '/industries/saas' },
+      { label: 'Fintech startups', href: '/industries/fintech' },
+      { label: 'E-commerce brands', href: '/industries/ecommerce' },
+    ],
+    footerInsights: [
+      { label: 'All insights', href: '/insights' },
       { label: 'Sample report', href: '/sample-report' },
-      { label: 'How it works', href: '/how-it-works' },
-      { label: 'Security & data handling', href: '/security' },
+      { label: 'RSS feed', href: '/insights/rss.xml' },
     ],
     footerCompany: [
-      { label: 'About', href: '/about' },
-      { label: 'Insights', href: '/insights' },
-      { label: 'Request an audit', href: '/request-audit' },
+      { label: 'About InfraEnc', href: '/about' },
+      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Packages', href: '/packages' },
+      { label: 'Security & access', href: '/security' },
       { label: 'Book a free 15-minute call', href: '/contact' },
     ],
     footerLegal: [

@@ -25,11 +25,11 @@ export default async function InsightsPage({
 
   return (
     <>
-      <Section className="bg-blueprint-grid">
+      <Section tone="soft" className="bg-cloud-grid">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Eyebrow>Field Notes</Eyebrow>
-            <h1 className="mt-2 font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.5rem]">
+            <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] text-ink sm:text-[2.5rem]">
               Insights
             </h1>
             <p className="mt-2 text-base text-ink-secondary">
@@ -48,10 +48,10 @@ export default async function InsightsPage({
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
             <Link
               href="/insights"
-              className={`rounded-[4px] border px-3 py-1 font-mono text-xs transition-colors ${
+              className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
                 !tag
-                  ? 'border-accent bg-accent-tint font-medium text-accent'
-                  : 'border-hairline bg-elevated text-ink-secondary hover:border-border-strong'
+                  ? 'border-accent bg-accent-tint font-medium text-accent-text'
+                  : 'border-hairline bg-white text-ink-secondary hover:border-border-strong'
               }`}
             >
               All ({allPosts.length})
@@ -60,10 +60,10 @@ export default async function InsightsPage({
               <Link
                 key={t}
                 href={`/insights?tag=${encodeURIComponent(t)}`}
-                className={`rounded-[4px] border px-3 py-1 font-mono text-xs transition-colors ${
+                className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
                   tag === t
-                    ? 'border-accent bg-accent-tint font-medium text-accent'
-                    : 'border-hairline bg-elevated text-ink-secondary hover:border-border-strong'
+                    ? 'border-accent bg-accent-tint font-medium text-accent-text'
+                    : 'border-hairline bg-white text-ink-secondary hover:border-border-strong'
                 }`}
               >
                 {t}
@@ -73,7 +73,7 @@ export default async function InsightsPage({
         )}
       </Section>
 
-      <Section noBorder>
+      <Section tone="white" noBorder>
         {filteredPosts.length === 0 ? (
           <p className="text-sm text-ink-secondary">
             No posts under that tag.{' '}
@@ -83,30 +83,37 @@ export default async function InsightsPage({
             .
           </p>
         ) : (
-          <div className="divide-y divide-hairline border-t border-b border-hairline">
-            {filteredPosts.map((post) => (
-              <article
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {filteredPosts.map((post, idx) => (
+              <Link
                 key={post.slug}
-                className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline"
+                href={`/insights/${post.slug}`}
+                className="card-interactive group flex flex-col justify-between overflow-hidden rounded-[12px] border border-hairline bg-white"
               >
-                <div className="font-mono text-xs text-ink-muted sm:col-span-3">
-                  <time dateTime={post.publishedAt}>{post.publishedAt}</time>
-                  <p className="mt-0.5">{post.readingTime}</p>
-                </div>
-                <div className="sm:col-span-9">
-                  <h2 className="font-serif text-2xl font-medium text-ink">
-                    <Link
-                      href={`/insights/${post.slug}`}
-                      className="transition-colors hover:text-accent"
-                    >
+                <div>
+                  <div className="border-b border-hairline bg-navy px-5 py-4 text-white">
+                    <div className="flex items-center justify-between font-mono text-[10px] text-[#38BDF8]">
+                      <span>NOTE 0{idx + 1}</span>
+                      <span>{post.readingTime}</span>
+                    </div>
+                    <p className="mt-2 font-mono text-[11px] text-ink-on-dark-muted">
+                      {post.publishedAt}
+                    </p>
+                  </div>
+                  <div className="p-5">
+                    <h2 className="text-base font-semibold leading-snug text-ink group-hover:text-accent-text">
                       {post.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-1.5 max-w-[62ch] text-sm text-ink-secondary">
-                    {post.description}
-                  </p>
+                    </h2>
+                    <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                      {post.description}
+                    </p>
+                  </div>
                 </div>
-              </article>
+                <div className="px-5 pb-5 font-mono text-xs font-medium text-ink group-hover:text-accent-text">
+                  <span>Learn more </span>
+                  <span className="arrow-slide-x">→</span>
+                </div>
+              </Link>
             ))}
           </div>
         )}

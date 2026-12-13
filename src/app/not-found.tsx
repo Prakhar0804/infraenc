@@ -1,40 +1,31 @@
 import Link from 'next/link';
 import { Section, Eyebrow } from '@/components/ui/Section';
+import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export default function NotFound() {
   return (
-    <Section noBorder>
-      <div className="mx-auto max-w-xl py-10">
+    <Section tone="soft" noBorder>
+      <div className="mx-auto max-w-xl rounded-[12px] border border-hairline bg-white p-8 shadow-sm">
         <Eyebrow>404 · Page Not Found</Eyebrow>
-        <h1 className="mt-2 font-serif text-3xl font-medium text-ink sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold text-ink">
           That page does not exist.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-          The URL may have changed or been mistyped. Use one of the links below
-          to inspect our audit scope, sample report, or intake form.
+          The URL may have changed or is not enabled yet. Return home or review
+          our sample report.
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-[5px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+            className="rounded-[8px] border border-border-strong bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:bg-white"
           >
             Back to home
           </Link>
-          <Link
-            href="/sample-report"
-            className="rounded-[5px] border border-border-strong bg-elevated px-4 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
-          >
-            Sample report
-          </Link>
-          <Link
-            href="/request-audit"
-            className="rounded-[5px] border border-border-strong bg-elevated px-4 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
-          >
+          <OpenAuditButton className="rounded-[8px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover">
             Request an audit
-          </Link>
+          </OpenAuditButton>
         </div>
       </div>
     </Section>
   );
 }
-

@@ -12,6 +12,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/services/backups',
     '/services/monitoring',
     '/services/reliability',
+    '/industries/saas',
+    '/industries/fintech',
+    '/industries/ecommerce',
     '/packages',
     '/how-it-works',
     '/sample-report',
@@ -41,4 +44,3 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...staticEntries, ...postEntries];
 }
-

@@ -5,6 +5,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc';
 import remarkGfm from 'remark-gfm';
 import { getAllInsightPosts, getInsightPostBySlug } from '@/lib/insights';
 import { Section } from '@/components/ui/Section';
+import { OpenAuditButton } from '@/components/modals/OpenAuditButton';
 
 export function generateStaticParams() {
   return getAllInsightPosts().map((post) => ({ slug: post.slug }));
@@ -43,11 +44,11 @@ export default async function InsightDetailPage({
   }
 
   return (
-    <Section noBorder>
+    <Section tone="white" noBorder>
       <article className="mx-auto max-w-[68ch]">
         <Link
           href="/insights"
-          className="editorial-link font-mono text-xs text-ink-muted"
+          className="font-mono text-xs font-medium text-ink-muted hover:text-ink"
         >
           ← Back to Insights
         </Link>
@@ -60,7 +61,7 @@ export default async function InsightDetailPage({
             <span>·</span>
             <span>{post.author}</span>
           </div>
-          <h1 className="mt-3 font-serif text-3xl font-medium leading-[1.16] tracking-[-0.02em] text-ink sm:text-[2.4rem]">
+          <h1 className="mt-3 text-3xl font-bold leading-[1.16] tracking-[-0.02em] text-ink sm:text-[2.3rem]">
             {post.title}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-ink-secondary">
@@ -79,8 +80,8 @@ export default async function InsightDetailPage({
           />
         </div>
 
-        <footer className="mt-12 rounded-[6px] border border-border-strong bg-elevated p-6">
-          <p className="font-serif text-lg font-medium text-ink">
+        <footer className="mt-12 rounded-[12px] border border-hairline bg-soft p-6">
+          <p className="text-lg font-bold text-ink">
             Want a structured review of your cloud environment?
           </p>
           <p className="mt-1 text-sm text-ink-secondary">
@@ -88,17 +89,14 @@ export default async function InsightDetailPage({
             and Reliability in 5 to 10 working days.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href="/request-audit"
-              className="rounded-[5px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
-            >
+            <OpenAuditButton className="rounded-[8px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover">
               Request an audit
-            </Link>
+            </OpenAuditButton>
             <Link
               href="/sample-report"
-              className="rounded-[5px] border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
+              className="rounded-[8px] border border-border-strong bg-white px-4 py-2 text-sm font-medium text-ink hover:border-ink"
             >
-              See sample report
+              See a sample report
             </Link>
           </div>
         </footer>
@@ -106,4 +104,3 @@ export default async function InsightDetailPage({
     </Section>
   );
 }
-

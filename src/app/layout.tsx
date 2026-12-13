@@ -2,24 +2,26 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import localFont from 'next/font/local';
 import { siteConfig } from '@content/site.config';
+import { EnquiryProvider } from '@/components/modals/EnquiryContext';
+import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { MobileStickyCta } from '@/components/layout/MobileStickyCta';
+import { FloatingActions } from '@/components/layout/FloatingActions';
 import './globals.css';
 
-const newsreader = localFont({
-  src: './fonts/Newsreader-Variable.woff2',
-  weight: '400 500',
+const plusJakarta = localFont({
+  src: './fonts/PlusJakartaSans-Variable.woff2',
+  weight: '500 700',
   style: 'normal',
-  variable: '--font-newsreader',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
-const interTight = localFont({
-  src: './fonts/InterTight-Variable.woff2',
+const inter = localFont({
+  src: './fonts/Inter-Variable.woff2',
   weight: '400 600',
   style: 'normal',
-  variable: '--font-inter-tight',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -75,7 +77,7 @@ export default function RootLayout({
     '@type': 'Organization',
     name: siteConfig.brand.name,
     url: siteUrl,
-    email: siteConfig.brand.contactEmail,
+    email: siteConfig.brand.contactEmail || undefined,
     description: siteConfig.brand.description,
     areaServed: siteConfig.brand.markets,
   };
@@ -83,22 +85,25 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${interTight.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-paper text-ink antialiased">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
-        >
-          Skip to main content
-        </a>
+      <body className="flex min-h-screen flex-col bg-white text-ink-body antialiased">
+        <EnquiryProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[8px] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+          >
+            Skip to main content
+          </a>
 
-        <SiteHeader />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
-        <MobileStickyCta />
+          <AnnouncementBar />
+          <SiteHeader />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+          <FloatingActions />
+        </EnquiryProvider>
 
         <script
           type="application/ld+json"
@@ -126,4 +131,3 @@ export default function RootLayout({
     </html>
   );
 }
-
