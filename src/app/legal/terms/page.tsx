@@ -3,8 +3,8 @@ import { siteConfig } from '@content/site.config';
 import { Section, Eyebrow } from '@/components/ui/Band';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service (Draft)',
-  description: 'Draft terms of service for InfraEnc.',
+  title: 'Terms of Service',
+  description: 'Terms of service for InfraEnc.',
   alternates: { canonical: '/legal/terms' },
 };
 
@@ -12,11 +12,7 @@ export default function TermsPage() {
   return (
     <Section tone="white" noBorder>
       <article className="mx-auto max-w-[65ch]">
-        <div className="mb-5 rounded-[8px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2 font-mono text-xs text-[#92400E]">
-          Draft document · Have a lawyer review before launch.
-        </div>
-
-        <Eyebrow>Legal · Draft</Eyebrow>
+        <Eyebrow>Legal</Eyebrow>
         <h1 className="mt-2 text-3xl font-bold text-ink">Terms of Service</h1>
 
         <div className="prose-editorial mt-6">
