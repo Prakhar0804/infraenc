@@ -4,21 +4,13 @@ import localFont from 'next/font/local';
 import { siteConfig } from '@content/site.config';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { MobileStickyCta } from '@/components/layout/MobileStickyCta';
 import './globals.css';
 
 const newsreader = localFont({
-  src: [
-    {
-      path: './fonts/Newsreader-Variable.woff2',
-      weight: '400 500',
-      style: 'normal',
-    },
-    {
-      path: './fonts/Newsreader-Italic-Variable.woff2',
-      weight: '400 500',
-      style: 'italic',
-    },
-  ],
+  src: './fonts/Newsreader-Variable.woff2',
+  weight: '400 500',
+  style: 'normal',
   variable: '--font-newsreader',
   display: 'swap',
 });
@@ -37,6 +29,7 @@ const jetbrainsMono = localFont({
   style: 'normal',
   variable: '--font-jetbrains-mono',
   display: 'swap',
+  preload: false,
 });
 
 const siteUrl = siteConfig.brand.domain;
@@ -105,6 +98,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <MobileStickyCta />
 
         <script
           type="application/ld+json"

@@ -3,181 +3,178 @@ import Link from 'next/link';
 import { siteConfig } from '@content/site.config';
 import { sampleReport } from '@content/sample-report.data';
 import { Section, Eyebrow } from '@/components/ui/Section';
-import { ReportExcerpt } from '@/components/report/ReportExcerpt';
+import { SeverityBadge } from '@/components/report/ReportExcerpt';
 import { SampleReportGateForm } from '@/components/forms/SampleReportGateForm';
+import { ReportStructureDiagram } from '@/components/diagrams/ReportStructureDiagram';
 
 export const metadata: Metadata = {
   title: 'Sample report',
   description:
-    'An illustrative cloud infrastructure audit report with fictional data showing InfraEnc executive summary, risk matrix, findings, cost savings map, and remediation roadmap.',
+    'Highlights from an illustrative InfraEnc cloud infrastructure audit report with fictional data, plus PDF download.',
   alternates: { canonical: '/sample-report' },
 };
 
 export default function SampleReportPage() {
   return (
     <>
-      <Section>
-        <div className="inline-flex items-center gap-2 rounded-[4px] border border-accent-border bg-accent-tint px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
+      <Section className="bg-blueprint-grid">
+        <div className="inline-flex items-center rounded-[4px] border border-accent-border bg-accent-tint px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
           {sampleReport.bannerLabel}
         </div>
-        <h1 className="mt-4 max-w-3xl font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.6rem]">
-          Illustrative Cloud Infrastructure Audit Report
+        <h1 className="mt-3 max-w-2xl font-serif text-3xl font-medium tracking-[-0.02em] text-ink sm:text-[2.5rem]">
+          Inside an InfraEnc audit report
         </h1>
-        <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-ink-secondary">
-          Below is a representative report demonstrating the exact format we deliver.
-          All company details, resource names, and dollar figures are fictional.
+        <p className="mt-3 max-w-[58ch] text-base text-ink-secondary">
+          Four highlights from a fictional AWS account report. Download the full
+          PDF below to review every section.
         </p>
-
-        <dl className="mt-7 grid grid-cols-1 gap-4 border-t border-hairline pt-6 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-              Fictional Subject
-            </dt>
-            <dd className="mt-1 text-ink">{sampleReport.meta.fictionalClient}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-              Environment
-            </dt>
-            <dd className="mt-1 font-mono text-xs text-ink">
-              {sampleReport.meta.environment}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-              Audit Window
-            </dt>
-            <dd className="mt-1 text-ink">{sampleReport.meta.auditWindow}</dd>
-          </div>
-        </dl>
-      </Section>
-
-      {siteConfig.features.enableSampleReportEmailGate && (
-        <Section className="no-print">
-          <SampleReportGateForm />
-        </Section>
-      )}
-
-      {/* 1. Executive Summary */}
-      <Section>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Eyebrow>Section 01</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-              Executive Summary
-            </h2>
-          </div>
-          <div className="space-y-4 text-sm leading-relaxed text-ink-secondary lg:col-span-8">
-            {sampleReport.executiveSummary.map((para) => (
-              <p key={para}>{para}</p>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* 2. Risk Matrix */}
-      <Section>
-        <Eyebrow>Section 02</Eyebrow>
-        <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-          Risk Matrix
-        </h2>
-        <div className="mt-6 overflow-x-auto rounded-[6px] border border-hairline bg-elevated">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-border-strong bg-subtle/60 text-xs font-medium text-ink-muted">
-                <th className="px-5 py-3 font-mono uppercase tracking-[0.06em]">
-                  Likelihood
-                </th>
-                <th className="px-5 py-3 font-mono uppercase tracking-[0.06em]">
-                  Impact
-                </th>
-                <th className="px-5 py-3 font-mono uppercase tracking-[0.06em]">
-                  Severity
-                </th>
-                <th className="px-5 py-3 font-mono uppercase tracking-[0.06em]">
-                  Findings
-                </th>
-                <th className="px-5 py-3 font-mono uppercase tracking-[0.06em]">
-                  Summary
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {sampleReport.riskMatrix.map((row, idx) => (
-                <tr key={idx}>
-                  <td className="px-5 py-3.5 text-ink">{row.likelihood}</td>
-                  <td className="px-5 py-3.5 text-ink">{row.impact}</td>
-                  <td className="px-5 py-3.5 font-mono text-xs font-medium text-ink">
-                    {row.severity}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-ink-secondary">
-                    {row.count}
-                  </td>
-                  <td className="px-5 py-3.5 text-ink-secondary">{row.summary}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      {/* 3. Detailed Findings + Cost Savings Map */}
-      <Section>
-        <Eyebrow>Section 03 &amp; 04</Eyebrow>
-        <h2 className="mt-2 mb-6 font-serif text-2xl font-medium text-ink">
-          Detailed Findings &amp; Cost Savings Map
-        </h2>
-        <ReportExcerpt />
-      </Section>
-
-      {/* 4. Prioritised Remediation Roadmap */}
-      <Section>
-        <Eyebrow>Section 05</Eyebrow>
-        <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-          Prioritised Remediation Roadmap
-        </h2>
-        <div className="mt-6 divide-y divide-hairline rounded-[6px] border border-hairline bg-elevated">
-          {sampleReport.roadmap.map((step) => (
-            <div
-              key={step.phase}
-              className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-12"
-            >
-              <div className="sm:col-span-3">
-                <p className="font-mono text-xs font-medium text-accent">
-                  {step.phase}
-                </p>
-                <p className="mt-1 font-mono text-xs text-ink-muted">
-                  Refs: {step.findingIds.join(', ')}
-                </p>
-              </div>
-              <p className="text-sm text-ink sm:col-span-6">{step.action}</p>
-              <p className="font-mono text-xs text-ink-secondary sm:col-span-3 sm:text-right">
-                Suggested owner: {step.ownerRole}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section noBorder className="no-print">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-border-strong bg-elevated p-7">
-          <div>
-            <h2 className="font-serif text-xl font-medium text-ink">
-              Want a report like this for your actual environment?
-            </h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Delivered in 5 to 10 working days with a 45–60 minute review meeting.
-            </p>
-          </div>
+        <div className="mt-6">
           <Link
             href="/request-audit"
-            className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+            className="inline-block rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
           >
             Request an audit
           </Link>
         </div>
       </Section>
+
+      {siteConfig.features.enableSampleReportEmailGate && (
+        <Section>
+          <SampleReportGateForm />
+        </Section>
+      )}
+
+      {/* 4 Highlight Panels styled from the real report layout */}
+      <Section>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Highlight 1: Executive Summary */}
+          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+              Highlight 01 · Executive Summary
+            </p>
+            <p className="mt-1 font-mono text-xs text-ink-muted">
+              {sampleReport.meta.fictionalClient}
+            </p>
+            <p className="mt-3 border-l-2 border-accent pl-3 text-sm leading-relaxed text-ink-secondary">
+              {sampleReport.executiveSummary[1]}
+            </p>
+            <p className="mt-3 text-xs text-ink-muted">
+              Environment: {sampleReport.meta.environment}
+            </p>
+          </div>
+
+          {/* Highlight 2: Findings Table */}
+          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-7">
+            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+              Highlight 02 · Prioritised Findings
+            </p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-border-strong text-[11px] text-ink-muted">
+                    <th className="py-2 pr-3 font-mono uppercase">ID</th>
+                    <th className="py-2 pr-3 font-mono uppercase">Severity</th>
+                    <th className="py-2 font-mono uppercase">Finding</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {sampleReport.findings.slice(0, 4).map((f) => (
+                    <tr key={f.id} className="align-top">
+                      <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs text-ink">
+                        {f.id}
+                      </td>
+                      <td className="whitespace-nowrap py-2.5 pr-3">
+                        <SeverityBadge level={f.severity} />
+                      </td>
+                      <td className="py-2.5 text-ink">
+                        <span className="font-medium">{f.title}</span>
+                        <span className="block font-mono text-[11px] text-ink-muted">
+                          {f.resource}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Highlight 3: Cost Savings Map */}
+          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+              Highlight 03 · Cost Savings Map
+            </p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <tbody className="divide-y divide-hairline tabular-nums">
+                  {sampleReport.costSavingsMap.slice(0, 3).map((row) => (
+                    <tr key={row.id}>
+                      <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs text-ink-muted">
+                        {row.id}
+                      </td>
+                      <td className="py-2.5 pr-3 font-medium text-ink">
+                        {row.item}
+                      </td>
+                      <td className="whitespace-nowrap py-2.5 text-right font-mono text-xs font-medium text-accent">
+                        {row.estimatedSavingsUsd}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Highlight 4: Remediation Roadmap */}
+          <div className="rounded-[6px] border border-border-strong bg-elevated p-5 lg:col-span-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+              Highlight 04 · Remediation Roadmap
+            </p>
+            <div className="mt-3 divide-y divide-hairline">
+              {sampleReport.roadmap.map((step) => (
+                <div key={step.phase} className="py-2.5">
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                    <span className="font-medium text-ink">{step.phase}</span>
+                    <span className="text-ink-muted">
+                      {step.findingIds.join(', ')}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-ink-secondary">{step.action}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section>
+        <Eyebrow>Report Blueprint</Eyebrow>
+        <div className="mt-4">
+          <ReportStructureDiagram />
+        </div>
+      </Section>
+
+      <Section noBorder>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-border-strong bg-elevated p-6">
+          <p className="font-serif text-xl font-medium text-ink">
+            Want this report for your own cloud account?
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/request-audit"
+              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+            >
+              Request an audit
+            </Link>
+            <Link
+              href="/contact"
+              className="rounded-[5px] border border-border-strong bg-paper px-5 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
+            >
+              Book a free 15-minute call
+            </Link>
+          </div>
+        </div>
+      </Section>
     </>
   );
 }
-

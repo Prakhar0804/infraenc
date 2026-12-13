@@ -1,11 +1,20 @@
 import Link from 'next/link';
 import { siteConfig } from '@content/site.config';
 import { Section, Eyebrow } from '@/components/ui/Section';
+import { HeroTopologyCard } from '@/components/cloud/HeroTopologyCard';
 import { ReportExcerpt } from '@/components/report/ReportExcerpt';
 import { AuditProcessDiagram } from '@/components/diagrams/AuditProcessDiagram';
-import { ReadOnlyAccessDiagram } from '@/components/diagrams/ReadOnlyAccessDiagram';
+import { PackagesComparison } from '@/components/sections/PackagesComparison';
+import { FoundersSection } from '@/components/sections/FoundersSection';
 import { FaqSection } from '@/components/sections/FaqSection';
 import { FlaggedProofSections } from '@/components/sections/FlaggedSections';
+
+const HOME_STEPS = [
+  { num: '01', title: 'Scope & NDA', desc: 'Fixed quote and NDA signed first.' },
+  { num: '02', title: 'Read-only access', desc: 'IAM ReadOnly, Reader, or Viewer role.' },
+  { num: '03', title: 'Technical audit', desc: 'Cost, backups, alerts, and SPOFs checked.' },
+  { num: '04', title: 'Report & call', desc: 'Roadmap delivered in 5–10 working days.' },
+];
 
 export default function HomePage() {
   const faqJsonLd = {
@@ -23,20 +32,20 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Hero — Editorial asymmetric split */}
-      <Section>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <Eyebrow>Cloud Infrastructure Audits · AWS, Azure &amp; Google Cloud</Eyebrow>
-            <h1 className="mt-4 font-serif text-[2.2rem] font-medium leading-[1.12] tracking-[-0.025em] text-ink sm:text-[3.1rem]">
-              Find what your cloud setup is wasting—and what could break—before it costs you an outage.
+      {/* 1. Hero — Editorial Blueprint Split */}
+      <Section className="bg-blueprint-grid">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <Eyebrow>AWS · Azure · Google Cloud</Eyebrow>
+            <h1 className="mt-3 font-serif text-[2.15rem] font-medium leading-[1.12] tracking-[-0.025em] text-ink sm:text-[2.95rem]">
+              Find the cloud waste and downtime risks your team hasn&apos;t had time to look for.
             </h1>
-            <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-ink-secondary">
-              InfraEnc reviews your cloud infrastructure using read-only access and
-              delivers a clear, prioritised report across cost, backups, monitoring,
-              and reliability in 5 to 10 working days.
+            <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+              A read-only infrastructure audit and prioritised remediation plan,
+              delivered in 5 to 10 working days.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/request-audit"
                 className="rounded-[5px] bg-accent px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
@@ -50,308 +59,192 @@ export default function HomePage() {
                 See a sample report
               </Link>
             </div>
+
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-hairline pt-5 font-mono text-xs text-ink-secondary">
+              <span>Read-only access</span>
+              <span>·</span>
+              <span>NDA before work</span>
+              <span>·</span>
+              <span>Written scope</span>
+              <span>·</span>
+              <span>One free revision</span>
+            </div>
           </div>
 
-          <div className="border-t border-hairline pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            <dl className="space-y-4 text-sm">
-              <div>
-                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-                  Built for
-                </dt>
-                <dd className="mt-1 text-ink">
-                  SaaS &amp; software teams of 5–100 people with little or no dedicated DevOps.
-                </dd>
-              </div>
-              <div className="border-t border-hairline pt-3">
-                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-                  Access model
-                </dt>
-                <dd className="mt-1 text-ink">
-                  Read-only permissions only. Zero changes to production.
-                </dd>
-              </div>
-              <div className="border-t border-hairline pt-3">
-                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-                  Pricing
-                </dt>
-                <dd className="mt-1 font-mono text-xs text-accent">
-                  {siteConfig.features.showPrices
-                    ? 'Fixed-price packages available'
-                    : siteConfig.defaultPriceLabel}
-                </dd>
-              </div>
-            </dl>
+          <div className="lg:col-span-6">
+            <HeroTopologyCard />
           </div>
         </div>
       </Section>
 
-      {/* 2. The 4 audit areas — 2x2 numbered architectural ledger (NOT 3 identical cards) */}
+      {/* 2. Problems we find — 4-row numbered ledger */}
       <Section>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Eyebrow>What we inspect</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[2rem]">
-              Four practical checks, not vague advice
+            <Eyebrow>Problems we find</Eyebrow>
+            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[1.95rem]">
+              Four quiet gaps in SaaS stacks
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              Every engagement inspects the same operational fundamentals that quietly
-              drain budgets or cause avoidable downtime in growing startups.
+            <p className="mt-2 text-sm text-ink-secondary">
+              Built for 5–100 person teams without DevOps.
             </p>
-            <Link
-              href="/services"
-              className="editorial-link mt-5 inline-block text-sm font-medium text-ink"
-            >
-              Read full service breakdown →
-            </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:col-span-8">
+          <div className="divide-y divide-hairline border-t border-b border-hairline lg:col-span-8">
             {siteConfig.auditAreas.map((area, index) => (
-              <div key={area.slug} className="flex flex-col justify-between bg-elevated p-6">
-                <div>
-                  <span className="font-mono text-xs text-accent">
-                    0{index + 1} · {area.shortTitle.toUpperCase()}
-                  </span>
-                  <h3 className="mt-2 font-serif text-xl font-medium text-ink">
-                    {area.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                    {area.summary}
-                  </p>
-                  <ul className="mt-4 space-y-1.5 border-t border-hairline pt-3 text-xs leading-relaxed text-ink-secondary">
-                    {area.checks.map((check) => (
-                      <li key={check} className="flex gap-2">
-                        <span className="font-mono text-accent">—</span>
-                        <span>{check}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mt-5 pt-2">
-                  <Link
-                    href={`/services/${area.slug}`}
-                    className="editorial-link font-mono text-xs text-ink"
-                  >
-                    Inspect {area.shortTitle.toLowerCase()} checks →
-                  </Link>
-                </div>
-              </div>
+              <Link
+                key={area.slug}
+                href={`/services/${area.slug}`}
+                className="group grid grid-cols-1 gap-2 px-2 py-4 transition-colors hover:bg-elevated sm:grid-cols-12 sm:items-center"
+              >
+                <span className="font-mono text-xs text-accent sm:col-span-3">
+                  0{index + 1} · {area.shortTitle}
+                </span>
+                <span className="text-sm text-ink-secondary sm:col-span-7">
+                  {area.homeProblem}
+                </span>
+                <span className="font-mono text-xs text-ink group-hover:text-accent sm:col-span-2 sm:text-right">
+                  Details →
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       </Section>
 
-      {/* 3. How an audit works — numbered timeline + inline SVG diagram */}
+      {/* 3. What's included — 5 deliverables + report preview */}
       <Section>
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <Eyebrow>What&apos;s included</Eyebrow>
+            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[1.95rem]">
+              One clear report your developers can act on
+            </h2>
+            <ul className="mt-5 divide-y divide-hairline border-t border-b border-hairline">
+              {siteConfig.reportDeliverables.map((item) => (
+                <li key={item.code} className="flex items-baseline gap-3 py-3">
+                  <span className="font-mono text-xs text-accent">{item.code}</span>
+                  <div>
+                    <p className="text-sm font-medium text-ink">{item.title}</p>
+                    <p className="text-xs text-ink-secondary">{item.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/sample-report"
+              className="editorial-link mt-5 inline-block font-mono text-xs text-ink"
+            >
+              See full sample report →
+            </Link>
+          </div>
+
+          <div className="lg:col-span-7">
+            <ReportExcerpt compact />
+          </div>
+        </div>
+      </Section>
+
+      {/* 4. How it works — 4 steps + SVG diagram */}
+      <Section>
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow>Process &amp; Timeline</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[2rem]">
-              How an audit runs in 5 to 10 working days
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[1.95rem]">
+              Four steps, zero disruption
             </h2>
           </div>
           <Link
-            href="/how-it-works"
-            className="editorial-link font-mono text-xs text-ink"
+            href="/security"
+            className="editorial-link font-mono text-xs text-ink-muted"
           >
-            See detailed steps &amp; IAM instructions →
+            Read data &amp; access policy →
           </Link>
         </div>
 
         <AuditProcessDiagram />
 
-        <div className="mt-8 grid grid-cols-1 gap-6 border-t border-hairline pt-8 md:grid-cols-3">
-          <div>
-            <p className="font-mono text-xs text-ink-muted">STEP 01–02 · ACCESS</p>
-            <h3 className="mt-1.5 font-serif text-lg font-medium text-ink">
-              NDA, fixed quote &amp; read-only role
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              We agree scope in writing, sign a mutual NDA, and send exact instructions
-              for a read-only role (AWS, Azure, or GCP).
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-xs text-ink-muted">STEP 03–04 · ANALYSIS</p>
-            <h3 className="mt-1.5 font-serif text-lg font-medium text-ink">
-              Specialist review + founder QA
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              Vetted cloud specialists combine baseline inventory scripts with manual
-              inspection. Every report is reviewed by the founders before delivery.
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-xs text-ink-muted">STEP 05–06 · HANDOVER</p>
-            <h3 className="mt-1.5 font-serif text-lg font-medium text-ink">
-              Report, review call &amp; clean exit
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              You receive the 6-part written deliverable, walk through priorities with
-              us on a call, and revoke access within 2 days.
-            </p>
-          </div>
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {HOME_STEPS.map((step) => (
+            <div
+              key={step.num}
+              className="rounded-[6px] border border-hairline bg-elevated p-4"
+            >
+              <span className="font-mono text-xs text-accent">{step.num}</span>
+              <h3 className="mt-1 font-serif text-lg font-medium text-ink">
+                {step.title}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                {step.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </Section>
 
-      {/* 4. Sample Report Preview */}
+      {/* 5. Pricing + Founding Client compact banner */}
       <Section>
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow>Deliverable Preview</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[2rem]">
-              What the written report looks like
+            <Eyebrow>Pricing</Eyebrow>
+            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[1.95rem]">
+              Three scopes, fixed pricing
             </h2>
-            <p className="mt-2 max-w-[60ch] text-sm text-ink-secondary">
-              No slide decks filled with generic theory. You get an Executive Summary,
-              Detailed Findings, Risk Matrix, Cost Savings Map, Remediation Roadmap,
-              and one review meeting.
-            </p>
           </div>
           <Link
-            href="/sample-report"
-            className="rounded-[5px] border border-border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
+            href="/packages"
+            className="editorial-link font-mono text-xs text-ink"
           >
-            Read full sample report →
+            Full scope &amp; exclusions →
           </Link>
         </div>
 
-        <ReportExcerpt compact />
-      </Section>
+        <PackagesComparison compact />
 
-      {/* 5. Honest Scope ("What we don't do") — editorial table contrast */}
-      <Section>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Eyebrow>Clear Boundaries</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[2rem]">
-              What is included—and what we explicitly do not do
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              Many agencies blur infrastructure tuning with cybersecurity or compliance
-              work. We keep our scope narrow so you know exactly what you are paying for.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
-            <div className="rounded-[6px] border border-hairline bg-elevated p-6">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
-                Included in every audit
-              </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-ink">
-                {siteConfig.deliverables.map((item) => (
-                  <li key={item.title} className="flex gap-2.5">
-                    <span className="font-mono text-accent">✓</span>
-                    <span>{item.title}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-[6px] border border-hairline bg-subtle/50 p-6">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-muted">
-                Not included
-              </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
-                {siteConfig.notIncluded.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <span className="font-mono text-ink-muted">×</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 border-t border-hairline pt-3 text-xs text-ink-muted">
-                Your engineering team executes the fixes using our prioritised roadmap.
+        {siteConfig.operatingModel.foundingClientProgram.enabled && (
+          <div className="mt-6 flex flex-col justify-between gap-3 rounded-[6px] border border-accent-border bg-accent-tint/60 p-5 sm:flex-row sm:items-center">
+            <div className="max-w-2xl">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent">
+                Founding Client Program
+              </span>
+              <p className="mt-1 text-sm text-ink">
+                {siteConfig.operatingModel.foundingClientProgram.description}
               </p>
             </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* 6. Security & Access (Single allowed dark section) */}
-      <Section dark>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
-            <Eyebrow dark>Access &amp; Data Handling</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink-on-dark sm:text-[2rem]">
-              Read-only access. Revoked in 2 days. Deleted in 30.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-on-dark-muted">
-              We never ask for root credentials or write permissions, and we sign a
-              mutual NDA and written scope before reviewing a single resource.
-            </p>
-            <ul className="mt-5 space-y-2 text-sm text-ink-on-dark">
-              <li>• Read-only IAM role / Reader / Viewer permissions only</li>
-              <li>• Technical review by vetted independent specialists under NDA</li>
-              <li>• Access removed within 2 days of report delivery</li>
-              <li>• Client data &amp; notes deleted within 30 days</li>
-            </ul>
-            <Link
-              href="/security"
-              className="mt-6 inline-block font-mono text-xs text-[#54C2AA] underline underline-offset-4 hover:text-white"
-            >
-              Read full security &amp; data handling policy →
-            </Link>
-          </div>
-
-          <div className="lg:col-span-7">
-            <ReadOnlyAccessDiagram />
-          </div>
-        </div>
-      </Section>
-
-      {/* Flagged proof sections (stay hidden while flags are false) */}
-      <FlaggedProofSections />
-
-      {/* 7. Founding Client Program + Satisfaction Policy */}
-      <Section>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="rounded-[6px] border border-accent-border bg-accent-tint/60 p-6 sm:p-8 md:col-span-7">
-            <Eyebrow>Founding Client Program</Eyebrow>
-            <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-              Discounted audits for our first 3 to 5 clients
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              {siteConfig.operatingModel.foundingClientProgram.description}
-            </p>
             <Link
               href="/request-audit"
-              className="editorial-link mt-5 inline-block text-sm font-medium text-accent"
+              className="shrink-0 font-mono text-xs font-medium text-accent underline underline-offset-4"
             >
-              Ask about a founding client slot →
+              Request an audit →
             </Link>
           </div>
-
-          <div className="rounded-[6px] border border-hairline bg-elevated p-6 sm:p-8 md:col-span-5">
-            <Eyebrow>Satisfaction Policy</Eyebrow>
-            <h2 className="mt-2 font-serif text-xl font-medium text-ink">
-              One free revision + 50% refund option
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              {siteConfig.operatingModel.satisfactionPolicy}
-            </p>
-            <p className="mt-4 font-mono text-xs text-ink-muted">
-              Clear written scope before work begins.
-            </p>
-          </div>
-        </div>
+        )}
       </Section>
 
-      {/* 8. FAQ */}
+      {/* 6. Founders (renders only if real founder profiles exist in site.config.ts) */}
+      {siteConfig.founders.some((f) => f.name.trim() && f.role.trim() && f.bio.trim()) && (
+        <Section>
+          <FoundersSection />
+        </Section>
+      )}
+
+      {/* Hidden proof components gated by feature flags */}
+      <FlaggedProofSections />
+
+      {/* 7. FAQ — 6 concise questions */}
       <Section>
         <FaqSection />
       </Section>
 
-      {/* 9. Closing CTA */}
+      {/* 8. Final CTA */}
       <Section noBorder>
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[6px] border border-border-strong bg-elevated p-7 sm:flex-row sm:items-center sm:p-10">
-          <div className="max-w-xl">
-            <h2 className="font-serif text-2xl font-medium text-ink sm:text-[1.9rem]">
-              Ready for a clear, honest look at your cloud infrastructure?
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[6px] border border-border-strong bg-elevated p-7 sm:flex-row sm:items-center sm:p-9">
+          <div>
+            <h2 className="font-serif text-2xl font-medium text-ink sm:text-[1.85rem]">
+              Ready to audit your cloud setup?
             </h2>
-            <p className="mt-2 text-sm text-ink-secondary">
-              Tell us which cloud provider you use and what matters most. We reply
-              within 24 hours with scope confirmation and a fixed-price quote.
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Read-only access. Fixed quote in 24 hours.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -365,7 +258,7 @@ export default function HomePage() {
               href="/contact"
               className="rounded-[5px] border border-border-strong bg-paper px-5 py-3 text-sm font-medium text-ink hover:bg-subtle"
             >
-              Book a 15-min call
+              Book a free 15-minute call
             </Link>
           </div>
         </div>
@@ -378,4 +271,3 @@ export default function HomePage() {
     </>
   );
 }
-

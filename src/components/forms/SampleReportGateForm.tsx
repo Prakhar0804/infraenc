@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Printer } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 
 export function SampleReportGateForm() {
   const [email, setEmail] = useState('');
@@ -27,7 +27,7 @@ export function SampleReportGateForm() {
       }
       setUnlocked(true);
     } catch {
-      setError('Could not process request. You can still read the full report below.');
+      setError('Could not process request. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -38,29 +38,20 @@ export function SampleReportGateForm() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-accent-border bg-accent-tint p-5">
         <div>
           <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
-            Download ready
+            Ready
           </p>
-          <p className="mt-1 text-sm text-ink">
-            Use the print-ready PDF button or download the clean HTML copy for offline sharing.
+          <p className="mt-0.5 text-sm text-ink">
+            Download the complete illustrative sample report PDF.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-[5px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            <Printer className="h-4 w-4" />
-            Save / Print as PDF
-          </button>
-          <a
-            href="/api/sample-report-download"
-            download="InfraEnc-Illustrative-Sample-Report.html"
-            className="inline-flex items-center rounded-[5px] border border-border-strong bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
-          >
-            Download offline copy (.html)
-          </a>
-        </div>
+        <a
+          href="/samples/InfraEnc_Sample_Report.pdf"
+          download="InfraEnc_Sample_Report.pdf"
+          className="inline-flex items-center gap-2 rounded-[5px] bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+        >
+          <FileDown className="h-4 w-4" />
+          Download full sample report (PDF)
+        </a>
       </div>
     );
   }
@@ -73,10 +64,10 @@ export function SampleReportGateForm() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-muted">
-            Optional offline copy
+            Full PDF Copy
           </p>
           <p className="mt-1 text-sm text-ink-secondary">
-            You can read the entire illustrative report below immediately. Want a printable PDF / offline copy to share with your co-founder? Enter your work email.
+            Enter your work email to download the complete PDF sample report.
           </p>
         </div>
 
@@ -91,7 +82,7 @@ export function SampleReportGateForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="founder@company.com"
+              placeholder="name@workdomain.in"
               className="mt-1 w-full rounded-[4px] border border-border-strong bg-paper px-3 py-2 text-sm text-ink"
             />
           </div>
@@ -104,16 +95,17 @@ export function SampleReportGateForm() {
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              placeholder="Company name"
+              placeholder="Optional"
               className="mt-1 w-full rounded-[4px] border border-border-strong bg-paper px-3 py-2 text-sm text-ink"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[5px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-[5px] bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
-            {loading ? 'Preparing…' : 'Get printable copy'}
+            <FileDown className="h-4 w-4" />
+            {loading ? 'Preparing…' : 'Download full sample report (PDF)'}
           </button>
         </div>
       </div>
@@ -121,4 +113,3 @@ export function SampleReportGateForm() {
     </form>
   );
 }
-

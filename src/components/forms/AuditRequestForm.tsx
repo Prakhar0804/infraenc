@@ -17,14 +17,13 @@ import {
 import { TurnstileWidget } from './TurnstileWidget';
 
 const STEP_TITLES = [
-  '1. Company & cloud footprint',
-  '2. Audit focus areas',
-  '3. Contact & scheduling',
+  '1. Basics (required)',
+  '2. Optional context & submit',
 ] as const;
 
 export function AuditRequestForm() {
   const router = useRouter();
-  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [step, setStep] = useState<0 | 1>(0);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -38,13 +37,13 @@ export function AuditRequestForm() {
     resolver: zodResolver(auditRequestSchema),
     defaultValues: {
       company: '',
-      website: '',
+      contactEmail: '',
       cloudProviders: [],
+      website: '',
       monthlySpendRange: '',
       teamSize: '',
-      areasOfInterest: ['cost', 'backups', 'monitoring', 'reliability'],
+      areasOfInterest: [],
       contactName: '',
-      contactEmail: '',
       accessContact: '',
       preferredCallTime: '',
       notes: '',
@@ -55,7 +54,7 @@ export function AuditRequestForm() {
   });
 
   const selectedProviders = watch('cloudProviders');
-  const selectedAreas = watch('areasOfInterest');
+  const selectedAreas = watch('areasOfInterest') ?? [];
 
   const toggleArrayValue = (
     field: 'cloudProviders' | 'areasOfInterest',
@@ -81,19 +80,8 @@ export function AuditRequestForm() {
 
   const handleNext = async () => {
     setServerError(null);
-    if (step === 0) {
-      const ok = await trigger([
-        'company',
-        'website',
-        'cloudProviders',
-        'monthlySpendRange',
-        'teamSize',
-      ]);
-      if (ok) setStep(1);
-    } else if (step === 1) {
-      const ok = await trigger(['areasOfInterest']);
-      if (ok) setStep(2);
-    }
+    const ok = await trigger(['company', 'contactEmail', 'cloudProviders']);
+    if (ok) setStep(1);
   };
 
   const onSubmit = async (values: AuditRequestInput) => {
@@ -121,10 +109,9 @@ export function AuditRequestForm() {
 
   return (
     <div className="rounded-[6px] border border-border-strong bg-elevated p-6 sm:p-8">
-      {/* Step indicator */}
       <div
         aria-label="Form progress"
-        className="mb-8 grid grid-cols-1 gap-2 border-b border-hairline pb-5 sm:grid-cols-3"
+        className="mb-6 grid grid-cols-2 gap-2 border-b border-hairline pb-4"
       >
         {STEP_TITLES.map((label, index) => {
           const active = index === step;
@@ -134,7 +121,7 @@ export function AuditRequestForm() {
               key={label}
               type="button"
               onClick={() => {
-                if (index < step) setStep(index as 0 | 1 | 2);
+                if (index < step) setStep(index as 0 | 1);
               }}
               disabled={index > step}
               className={`rounded-[4px] border px-3 py-2 text-left font-mono text-xs transition-colors ${
@@ -151,10 +138,9 @@ export function AuditRequestForm() {
         })}
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-        {/* Honeypot anti-spam field */}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <div className="hidden" aria-hidden="true">
-          <label htmlFor="honeypot">Leave this field blank</label>
+          <label htmlFor="honeypot">Leave blank</label>
           <input
             id="honeypot"
             type="text"
@@ -164,48 +150,43 @@ export function AuditRequestForm() {
           />
         </div>
 
-        {/* STEP 1 */}
+        {/* STEP 1 — Only Company, Work Email, Cloud Provider */}
         {step === 0 && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="company"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Company name <span className="text-[#8C1D18]">*</span>
+                <label htmlFor="company" className="block text-sm font-medium text-ink">
+                  Company <span className="text-[#8C1D18]">*</span>
                 </label>
                 <input
                   id="company"
                   type="text"
-                  placeholder="Acme Software Pvt. Ltd."
+                  placeholder="Acme Labs"
                   {...register('company')}
                   className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
                 />
                 {errors.company && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.company.message}
-                  </p>
+                  <p className="mt-1 text-xs text-[#8C1D18]">{errors.company.message}</p>
                 )}
               </div>
 
               <div>
                 <label
-                  htmlFor="website"
+                  htmlFor="contactEmail"
                   className="block text-sm font-medium text-ink"
                 >
-                  Company website <span className="text-[#8C1D18]">*</span>
+                  Work email <span className="text-[#8C1D18]">*</span>
                 </label>
                 <input
-                  id="website"
-                  type="text"
-                  placeholder="https://acme.example"
-                  {...register('website')}
+                  id="contactEmail"
+                  type="email"
+                  placeholder="name@workdomain.in"
+                  {...register('contactEmail')}
                   className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
                 />
-                {errors.website && (
+                {errors.contactEmail && (
                   <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.website.message}
+                    {errors.contactEmail.message}
                   </p>
                 )}
               </div>
@@ -230,9 +211,7 @@ export function AuditRequestForm() {
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() =>
-                          toggleArrayValue('cloudProviders', provider)
-                        }
+                        onChange={() => toggleArrayValue('cloudProviders', provider)}
                         className="h-4 w-4 accent-[#0E7C66]"
                       />
                       <span>{provider}</span>
@@ -246,94 +225,102 @@ export function AuditRequestForm() {
                 </p>
               )}
             </fieldset>
+          </div>
+        )}
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {/* STEP 2 — Optional details + Consent + Turnstile */}
+        {step === 1 && (
+          <div className="space-y-5">
+            <p className="font-mono text-xs text-ink-muted">
+              All fields below are optional—skip straight to the confirmation box if you prefer.
+            </p>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contactName" className="block text-sm font-medium text-ink">
+                  Your name
+                </label>
+                <input
+                  id="contactName"
+                  type="text"
+                  {...register('contactName')}
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                />
+              </div>
+              <div>
+                <label htmlFor="website" className="block text-sm font-medium text-ink">
+                  Website
+                </label>
+                <input
+                  id="website"
+                  type="text"
+                  placeholder="https://"
+                  {...register('website')}
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="monthlySpendRange"
                   className="block text-sm font-medium text-ink"
                 >
-                  Approximate monthly cloud bill{' '}
-                  <span className="text-[#8C1D18]">*</span>
+                  Monthly cloud spend
                 </label>
                 <select
                   id="monthlySpendRange"
                   {...register('monthlySpendRange')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
                 >
-                  <option value="">Select monthly range</option>
+                  <option value="">Skip / Select range</option>
                   {MONTHLY_SPEND_RANGES.map((range) => (
                     <option key={range} value={range}>
                       {range}
                     </option>
                   ))}
                 </select>
-                {errors.monthlySpendRange && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.monthlySpendRange.message}
-                  </p>
-                )}
               </div>
-
               <div>
-                <label
-                  htmlFor="teamSize"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Company / engineering team size{' '}
-                  <span className="text-[#8C1D18]">*</span>
+                <label htmlFor="teamSize" className="block text-sm font-medium text-ink">
+                  Team size
                 </label>
                 <select
                   id="teamSize"
                   {...register('teamSize')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
                 >
-                  <option value="">Select team size</option>
+                  <option value="">Skip / Select size</option>
                   {TEAM_SIZE_RANGES.map((size) => (
                     <option key={size} value={size}>
                       {size}
                     </option>
                   ))}
                 </select>
-                {errors.teamSize && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.teamSize.message}
-                  </p>
-                )}
               </div>
             </div>
-          </div>
-        )}
 
-        {/* STEP 2 */}
-        {step === 1 && (
-          <div className="space-y-6">
             <fieldset>
               <legend className="text-sm font-medium text-ink">
-                Which audit areas matter most right now?{' '}
-                <span className="text-[#8C1D18]">*</span>
+                Priority areas (optional)
               </legend>
-              <p className="mt-1 text-xs text-ink-secondary">
-                All four pillars are covered in standard engagements. Select your top priorities.
-              </p>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {AUDIT_INTEREST_AREAS.map((area) => {
                   const checked = selectedAreas.includes(area.id);
                   return (
                     <label
                       key={area.id}
-                      className={`flex cursor-pointer items-center gap-3 rounded-[4px] border px-4 py-3 text-sm transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2 text-xs transition-colors ${
                         checked
                           ? 'border-accent bg-accent-tint font-medium text-ink'
-                          : 'border-hairline bg-paper text-ink-secondary hover:border-border-strong'
+                          : 'border-hairline bg-paper text-ink-secondary'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() =>
-                          toggleArrayValue('areasOfInterest', area.id)
-                        }
+                        onChange={() => toggleArrayValue('areasOfInterest', area.id)}
                         className="h-4 w-4 accent-[#0E7C66]"
                       />
                       <span>{area.label}</span>
@@ -341,130 +328,52 @@ export function AuditRequestForm() {
                   );
                 })}
               </div>
-              {errors.areasOfInterest && (
-                <p className="mt-1.5 text-xs text-[#8C1D18]">
-                  {errors.areasOfInterest.message}
-                </p>
-              )}
             </fieldset>
 
-            <div>
-              <label
-                htmlFor="notes"
-                className="block text-sm font-medium text-ink"
-              >
-                Anything specific prompting this audit? (optional)
-              </label>
-              <textarea
-                id="notes"
-                rows={4}
-                placeholder="Example: AWS bill rose 40% over two months, or we are unsure whether RDS restores have been tested."
-                {...register('notes')}
-                className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted"
-              />
-              {errors.notes && (
-                <p className="mt-1 text-xs text-[#8C1D18]">
-                  {errors.notes.message}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* STEP 3 */}
-        {step === 2 && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="contactName"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Your name <span className="text-[#8C1D18]">*</span>
-                </label>
-                <input
-                  id="contactName"
-                  type="text"
-                  placeholder="Rohan Kulkarni"
-                  {...register('contactName')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
-                />
-                {errors.contactName && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.contactName.message}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contactEmail"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Work email <span className="text-[#8C1D18]">*</span>
-                </label>
-                <input
-                  id="contactEmail"
-                  type="email"
-                  placeholder="rohan@acme.example"
-                  {...register('contactEmail')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
-                />
-                {errors.contactEmail && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.contactEmail.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="accessContact"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Who will grant read-only cloud access?{' '}
-                  <span className="text-[#8C1D18]">*</span>
+                <label htmlFor="accessContact" className="block text-sm font-medium text-ink">
+                  Access contact
                 </label>
                 <input
                   id="accessContact"
                   type="text"
-                  placeholder="Me, or our backend lead (name/role)"
+                  placeholder="Who grants read-only access"
                   {...register('accessContact')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
                 />
-                {errors.accessContact && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.accessContact.message}
-                  </p>
-                )}
               </div>
-
               <div>
                 <label
                   htmlFor="preferredCallTime"
                   className="block text-sm font-medium text-ink"
                 >
-                  Preferred call window &amp; timezone{' '}
-                  <span className="text-[#8C1D18]">*</span>
+                  Preferred call window
                 </label>
                 <input
                   id="preferredCallTime"
                   type="text"
-                  placeholder="Weekdays 3–6 PM IST / Mornings GMT"
+                  placeholder="Timezone + best hours"
                   {...register('preferredCallTime')}
-                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
+                  className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
                 />
-                {errors.preferredCallTime && (
-                  <p className="mt-1 text-xs text-[#8C1D18]">
-                    {errors.preferredCallTime.message}
-                  </p>
-                )}
               </div>
             </div>
 
-            <div className="rounded-[4px] border border-hairline bg-paper p-4">
+            <div>
+              <label htmlFor="notes" className="block text-sm font-medium text-ink">
+                Notes
+              </label>
+              <textarea
+                id="notes"
+                rows={2}
+                placeholder="Any context on your stack or bill"
+                {...register('notes')}
+                className="mt-1.5 w-full rounded-[4px] border border-border-strong bg-paper px-3.5 py-2 text-sm text-ink"
+              />
+            </div>
+
+            <div className="rounded-[4px] border border-hairline bg-paper p-3.5">
               <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink-secondary">
                 <input
                   type="checkbox"
@@ -472,19 +381,15 @@ export function AuditRequestForm() {
                   className="mt-0.5 h-4 w-4 accent-[#0E7C66]"
                 />
                 <span>
-                  I understand InfraEnc performs read-only cloud infrastructure audits
-                  (no penetration testing, compliance certification, or production changes)
-                  and agree to the{' '}
+                  I agree to the{' '}
                   <Link href="/legal/privacy" className="editorial-link text-ink">
                     Privacy Policy
-                  </Link>
-                  .
+                  </Link>{' '}
+                  and read-only audit scope.
                 </span>
               </label>
               {errors.consent && (
-                <p className="mt-1.5 text-xs text-[#8C1D18]">
-                  {errors.consent.message}
-                </p>
+                <p className="mt-1 text-xs text-[#8C1D18]">{errors.consent.message}</p>
               )}
             </div>
 
@@ -511,26 +416,26 @@ export function AuditRequestForm() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
-          {step > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+          {step === 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s - 1) as 0 | 1 | 2)}
-              className="rounded-[5px] border border-border-strong bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-subtle"
+              onClick={() => setStep(0)}
+              className="rounded-[5px] border border-border-strong bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:bg-subtle"
             >
               Back
             </button>
           ) : (
             <span className="font-mono text-xs text-ink-muted">
-              Fixed-price quote sent within 24 hours
+              Read-only access. NDA before any work.
             </span>
           )}
 
-          {step < 2 ? (
+          {step === 0 ? (
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
             >
               Continue
             </button>
@@ -538,9 +443,9 @@ export function AuditRequestForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+              className="rounded-[5px] bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
             >
-              {isSubmitting ? 'Submitting request…' : 'Submit audit request'}
+              {isSubmitting ? 'Submitting…' : 'Request an audit'}
             </button>
           )}
         </div>

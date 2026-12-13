@@ -2,54 +2,45 @@ export function AuditProcessDiagram() {
   const steps = [
     { num: '01', title: 'Scope & NDA', sub: 'Day 0' },
     { num: '02', title: 'Read-only access', sub: 'Day 1' },
-    { num: '03', title: 'Technical review', sub: 'Days 2–6' },
-    { num: '04', title: 'Written report', sub: 'Days 6–8' },
-    { num: '05', title: 'Walkthrough & revoke', sub: 'Days 8–10' },
+    { num: '03', title: 'Technical audit', sub: 'Days 2–7' },
+    { num: '04', title: 'Report & call', sub: 'Days 8–10' },
   ];
 
   return (
-    <figure className="rounded-[6px] border border-hairline bg-elevated p-5 sm:p-7">
+    <figure className="rounded-[6px] border border-hairline bg-elevated p-5 sm:p-6">
       <figcaption className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-          Diagram 01 · Standard 5–10 Working Day Audit Sequence
+          Diagram 01 · 4-Step Audit Sequence (5–10 Working Days)
         </span>
         <span className="font-mono text-xs text-accent">Zero production changes</span>
       </figcaption>
 
       <svg
-        viewBox="0 0 880 150"
+        viewBox="0 0 820 120"
         role="img"
-        aria-label="Five-step audit process from Scope and NDA to Written report and access revocation over 5 to 10 working days"
+        aria-label="Four-step audit process: Scope and NDA, Read-only access, Technical audit, Report and call"
         className="h-auto w-full"
       >
-        {/* Horizontal spine */}
-        <line
-          x1="70"
-          y1="52"
-          x2="810"
-          y2="52"
-          stroke="#C8C2B4"
-          strokeWidth="1.5"
-        />
+        <line x1="80" y1="54" x2="740" y2="54" stroke="#C8C2B4" strokeWidth="1.5" />
 
         {steps.map((step, i) => {
-          const cx = 90 + i * 175;
-          const isAccent = i === 1 || i === 4;
+          const cx = 104 + i * 204;
+          const isAccent = i === 1 || i === 3;
           return (
             <g key={step.num}>
               <rect
-                x={cx - 72}
+                x={cx - 86}
                 y="18"
-                width="144"
-                height="68"
+                width="172"
+                height="72"
                 rx="4"
                 fill="#FAF9F5"
                 stroke={isAccent ? '#0E7C66' : '#C8C2B4'}
                 strokeWidth={isAccent ? '1.5' : '1'}
               />
               <text
-                x={cx - 58}
-                y="39"
+                x={cx - 70}
+                y="40"
                 fill={isAccent ? '#0E7C66' : '#616773'}
                 fontSize="11"
                 fontFamily="var(--font-jetbrains-mono), monospace"
@@ -58,18 +49,18 @@ export function AuditProcessDiagram() {
                 {step.num}
               </text>
               <text
-                x={cx - 58}
-                y="59"
+                x={cx - 70}
+                y="60"
                 fill="#14171F"
-                fontSize="13"
+                fontSize="13.5"
                 fontFamily="var(--font-inter-tight), sans-serif"
                 fontWeight="600"
               >
                 {step.title}
               </text>
               <text
-                x={cx - 58}
-                y="75"
+                x={cx - 70}
+                y="77"
                 fill="#616773"
                 fontSize="11"
                 fontFamily="var(--font-jetbrains-mono), monospace"
@@ -79,7 +70,7 @@ export function AuditProcessDiagram() {
 
               {i < steps.length - 1 && (
                 <path
-                  d={`M ${cx + 76} 52 L ${cx + 96} 52 M ${cx + 91} 47 L ${cx + 97} 52 L ${cx + 91} 57`}
+                  d={`M ${cx + 90} 54 L ${cx + 114} 54 M ${cx + 109} 49 L ${cx + 115} 54 L ${cx + 109} 59`}
                   fill="none"
                   stroke="#0E7C66"
                   strokeWidth="1.5"
@@ -88,19 +79,7 @@ export function AuditProcessDiagram() {
             </g>
           );
         })}
-
-        <line x1="18" y1="112" x2="862" y2="112" stroke="#E3DFD6" strokeWidth="1" />
-        <text
-          x="18"
-          y="133"
-          fill="#4A505C"
-          fontSize="11.5"
-          fontFamily="var(--font-inter-tight), sans-serif"
-        >
-          Access removed within 2 days of delivery · Working notes &amp; metadata deleted within 30 days
-        </text>
       </svg>
     </figure>
   );
 }
-

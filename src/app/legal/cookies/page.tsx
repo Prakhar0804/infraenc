@@ -4,7 +4,7 @@ import { Section, Eyebrow } from '@/components/ui/Section';
 
 export const metadata: Metadata = {
   title: 'Cookie Notice (Draft)',
-  description: 'Cookie and analytics usage notice for InfraEnc.',
+  description: 'Cookie and analytics notice for InfraEnc.',
   alternates: { canonical: '/legal/cookies' },
 };
 
@@ -13,8 +13,8 @@ export default function CookiesPage() {
 
   return (
     <Section noBorder>
-      <article className="mx-auto max-w-[68ch]">
-        <div className="mb-6 rounded-[4px] border border-[#E6CF91] bg-[#FEF6DF] px-4 py-2.5 font-mono text-xs text-[#854D0E]">
+      <article className="mx-auto max-w-[65ch]">
+        <div className="mb-5 rounded-[4px] border border-[#E6CF91] bg-[#FEF6DF] px-4 py-2 font-mono text-xs text-[#854D0E]">
           Draft document · Have a lawyer review before launch.
         </div>
 
@@ -23,31 +23,20 @@ export default function CookiesPage() {
           Cookie Notice
         </h1>
 
-        <div className="prose-editorial mt-8">
+        <div className="prose-editorial mt-6">
           {analyticsOn ? (
-            <>
-              <h2>Analytics &amp; essential cookies</h2>
-              <p>
-                Website analytics are currently enabled via a privacy-focused
-                provider configured in environment variables. Strictly necessary
-                cookies are used only for anti-spam verification (Cloudflare
-                Turnstile) on forms and authenticated admin sessions.
-              </p>
-            </>
+            <p>
+              Privacy-focused analytics are enabled. Essential storage is used
+              only for Cloudflare Turnstile spam checks and admin sessions.
+            </p>
           ) : (
-            <>
-              <h2>No tracking or advertising cookies</h2>
-              <p>
-                Analytics scripts are currently disabled on this site. We do not
-                set advertising or cross-site tracking cookies. Essential storage
-                or cookies may be used strictly for form spam protection
-                (Cloudflare Turnstile) and authenticated internal admin sessions.
-              </p>
-            </>
+            <p>
+              Analytics and tracking cookies are disabled. Essential storage is
+              used strictly for form spam protection and admin login sessions.
+            </p>
           )}
         </div>
       </article>
     </Section>
   );
 }
-

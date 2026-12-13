@@ -25,11 +25,11 @@ export const tokens = {
     borderStrong: '#C8C2B4',
     borderDark: '#262D35',
 
-    // Single Brand Accent (Deep Engineering Teal)
-    accent: '#0E7C66',
-    accentHover: '#0A6150',
+    // Single Brand Accent (Deep Engineering Teal — AA contrast >= 5.2:1 on paper & tint)
+    accent: '#0B6B58',
+    accentHover: '#085243',
     accentInk: '#FFFFFF',
-    accentTint: '#E5F2EE',
+    accentTint: '#ECF6F3',
     accentBorder: '#B3D9CE',
 
     // Report-Only Severity Tokens (scoped to findings & risk matrix visuals)

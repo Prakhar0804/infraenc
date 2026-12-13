@@ -2,13 +2,13 @@ import { siteConfig, type FaqItem } from '@content/site.config';
 import { Eyebrow } from '@/components/ui/Section';
 
 interface FaqSectionProps {
-  items?: FaqItem[];
+  items?: readonly FaqItem[];
   title?: string;
 }
 
 export function FaqSection({
   items = siteConfig.faqs,
-  title = 'Questions founders ask before granting access',
+  title = 'Common questions',
 }: FaqSectionProps) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -17,15 +17,11 @@ export function FaqSection({
         <h2 className="mt-2 font-serif text-2xl font-medium tracking-[-0.015em] text-ink sm:text-[1.85rem]">
           {title}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-          Plain answers about read-only permissions, who runs the review, and what our
-          report covers.
-        </p>
       </div>
 
       <div className="divide-y divide-hairline border-t border-b border-hairline lg:col-span-8">
-        {items.map((item) => (
-          <details key={item.question} className="group py-5">
+        {items.slice(0, 6).map((item) => (
+          <details key={item.question} className="group py-4">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-left text-base font-medium text-ink transition-colors hover:text-accent">
               <span>{item.question}</span>
               <span
@@ -35,7 +31,7 @@ export function FaqSection({
                 +
               </span>
             </summary>
-            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
+            <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
               {item.answer}
             </p>
           </details>
@@ -44,4 +40,3 @@ export function FaqSection({
     </div>
   );
 }
-

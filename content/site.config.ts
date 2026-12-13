@@ -18,8 +18,8 @@ export interface AuditPackage {
   summary: string;
   idealFor: string;
   timeline: string;
-  priceInr?: string;
-  priceUsd?: string;
+  priceFromInr?: string;
+  priceFromUsd?: string;
   scope: string[];
   deliverables: string[];
 }
@@ -27,13 +27,13 @@ export interface AuditPackage {
 export interface FaqItem {
   question: string;
   answer: string;
-  category: 'general' | 'access' | 'pricing' | 'scope';
 }
 
 export interface AuditArea {
   slug: 'cost' | 'backups' | 'monitoring' | 'reliability';
   title: string;
   shortTitle: string;
+  homeProblem: string;
   summary: string;
   problemStatement: string;
   checks: string[];
@@ -43,6 +43,10 @@ export interface AuditArea {
     observation: string;
     impact: string;
   }[];
+  cliSnippet: {
+    label: string;
+    code: string;
+  };
 }
 
 export const siteConfig = {
@@ -50,10 +54,9 @@ export const siteConfig = {
     name: 'InfraEnc',
     tagline: 'Read-only cloud infrastructure audits for software teams.',
     description:
-      'InfraEnc reviews your AWS, Azure, or Google Cloud environment with read-only access and delivers a written, prioritised engineering report in 5 to 10 working days.',
-    domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://infraenc.example',
-    contactEmail:
-      process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@infraenc.example',
+      'InfraEnc reviews your AWS, Azure, or Google Cloud setup with read-only access and delivers a clear, prioritised report in 5 to 10 working days.',
+    domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://infraenc.vercel.app',
+    contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
     location: 'India · Serving startups in India, UK, and US',
     markets: ['India', 'United Kingdom', 'United States'],
   },
@@ -64,15 +67,20 @@ export const siteConfig = {
    */
   features: {
     showTestimonials: false,
-    showClientLogos: false,
+    showCertifications: false,
     showCaseStudies: false,
+    showClientLogos: false,
     showTeamPhotos: false,
-    showPrices: false, // When false, displays defaultPriceLabel below
+    showPrices: false, // When true, shows `From ...` prices per package
+    showPopularPackageLabel: false, // Enable only once real selection data exists
     enableAnalytics: false, // Also controls cookie notice applicability
-    enableSampleReportEmailGate: true, // Offers optional email form for downloadable copy
+    enableSampleReportEmailGate: true,
   },
 
   defaultPriceLabel: 'Fixed price, quoted within 24 hours',
+  pricingFooterNote:
+    'Fixed price. Written scope before we start. One free report revision.',
+  postAuditNote: 'After an audit, we can help fix what we found.',
 
   social: {
     linkedin: '',
@@ -81,244 +89,234 @@ export const siteConfig = {
   },
 
   /**
-   * Founders — replace placeholders before launch.
-   * Photos stay hidden while `features.showTeamPhotos` is false or `photoUrl` is empty.
+   * Founders — add real profiles here when ready.
+   * Any entry missing name/role/bio is hidden automatically (never shows placeholders).
    */
-  founders: [
-    {
-      name: 'Founder One (Replace before launch)',
-      role: 'Co-founder · Client Scope & Quality Review',
-      bio: 'Leads technical scoping, commercial agreements, and final engineering review of every delivered audit report.',
-      photoUrl: '',
-      linkedinUrl: '',
-    },
-    {
-      name: 'Founder Two (Replace before launch)',
-      role: 'Co-founder · Operations & Specialist Coordination',
-      bio: 'Manages onboarding, read-only access governance, NDA execution, and delivery timelines with our vetted cloud specialists.',
-      photoUrl: '',
-      linkedinUrl: '',
-    },
-  ] as FounderProfile[],
+  founders: [] as FounderProfile[],
 
   operatingModel: {
     summary:
-      'The founders run scoping, client communication, and final report quality review. Hands-on technical review is performed by vetted independent cloud specialists working under mutual NDA.',
-    accessModel: 'Read-only access only. Zero changes to your environment.',
+      'The founders handle scoping and final quality review. Technical checks are run by vetted independent cloud specialists under NDA.',
     timeline: '5 to 10 working days after read-only access is verified.',
     accessRemovalWindow: 'Within 2 days of report delivery.',
     dataDeletionWindow: 'Within 30 days of report delivery.',
     satisfactionPolicy:
-      'Includes one free revision of the report if anything in scope needs deeper clarity. If you remain unsatisfied after the revision, we refund 50% of the audit fee.',
+      'One free report revision included; if still unsatisfied, we refund 50% of the audit fee.',
     foundingClientProgram: {
       enabled: true,
       title: 'Founding Client Program',
-      slots: 'First 3 to 5 clients',
       description:
-        'Because InfraEnc is a new agency, our first 3 to 5 clients receive a discounted fixed-fee audit in exchange for an honest testimonial and a named or anonymised case study after delivery.',
+        "We're taking on our first 3 to 5 clients at a reduced price. In return we ask for honest feedback and, if you're happy, a testimonial.",
     },
   },
 
-  deliverables: [
+  reportDeliverables: [
     {
+      code: 'D-01',
       title: 'Executive Summary',
-      detail:
-        'A plain-language brief for founders and engineering leads covering overall health, key risks, and top cost actions.',
+      detail: 'Health score and top actions for founders.',
     },
     {
+      code: 'D-02',
       title: 'Detailed Findings',
-      detail:
-        'Resource-by-resource observations with exact configuration context, severity rating, and verification evidence.',
+      detail: 'Resource issues with severity and evidence.',
     },
     {
+      code: 'D-03',
       title: 'Risk Matrix',
-      detail:
-        'Issues mapped by likelihood and operational impact so your team knows what can cause downtime versus what is minor hygiene.',
+      detail: 'Likelihood ranked against business impact.',
     },
     {
+      code: 'D-04',
       title: 'Cost Savings Map',
-      detail:
-        'Concrete waste candidates (idle compute, unattached storage, unused IPs, commitment gaps) ordered by effort and recurring spend impact.',
+      detail: 'Safe spend cuts ordered by effort.',
     },
     {
-      title: 'Prioritised Remediation Roadmap',
-      detail:
-        'A sequenced 30/60/90-day action checklist your existing developers can execute without guesswork.',
-    },
-    {
-      title: 'One Review Meeting',
-      detail:
-        'A 45-to-60-minute walkthrough call with your technical lead to answer questions and clarify next steps.',
+      code: 'D-05',
+      title: 'Remediation Roadmap',
+      detail: '30/60/90-day plan plus one review call.',
     },
   ],
 
   notIncluded: [
     'Security testing, vulnerability scanning, or penetration testing',
-    'Compliance certification or readiness audits (SOC 2, ISO 27001, HIPAA, PCI-DSS)',
-    'Application source-code review or refactoring',
-    'Hands-on implementation or carrying out infrastructure changes in your account',
+    'Compliance certifications (SOC 2, ISO 27001, HIPAA, PCI-DSS)',
+    'Application source-code review',
+    'Ongoing DevOps retainers or managed operations',
   ],
 
   auditAreas: [
     {
       slug: 'cost',
       title: 'Cloud Cost & Spend Hygiene',
-      shortTitle: 'Cost',
+      shortTitle: 'Cost waste',
+      homeProblem:
+        'Idle instances, unattached disks, unused IPs, and missed savings plans.',
       summary:
-        'Find recurring cloud waste across compute, storage, networking, and purchasing commitments without disrupting running workloads.',
+        'Spot recurring waste across compute, storage, networking, and commitments.',
       problemStatement:
-        'Growing startups rarely have time to revisit early infrastructure choices. Compute instances stay oversized after traffic patterns change, detached volumes quietly accumulate after deployments, and on-demand rates run indefinitely without commitments.',
+        'Oversized staging servers, orphaned volumes, and unattached static IPs quietly inflate cloud bills month after month.',
       checks: [
-        'Idle or consistently under-utilised compute instances, node groups, and managed databases',
-        'Unattached block storage volumes, stale snapshots, and orphaned object-storage buckets',
-        'Unused static / Elastic IP addresses, idle load balancers, and avoidable cross-zone data transfer',
-        'Coverage gaps in Savings Plans, Reserved Instances, or Committed Use Discounts',
+        'Idle or under-utilised compute instances and managed databases',
+        'Unattached block volumes, stale snapshots, and orphaned buckets',
+        'Unused static / Elastic IPs and idle load balancers',
+        'Coverage gaps in Savings Plans, Reserved Instances, or CUDs',
       ],
       deliverables: [
-        'Itemised Cost Savings Map ranked by monthly recurring impact and implementation effort',
-        'Right-sizing candidates backed by observed CPU, memory, and I/O utilisation windows',
-        'Clean-up checklist distinguishing safe deletions from resources that need owner confirmation',
+        'Itemised Cost Savings Map ranked by monthly impact and effort',
+        'Right-sizing list backed by CPU, memory, and I/O windows',
+        'Safe deletion checklist requiring explicit owner sign-off',
       ],
       typicalFindings: [
         {
-          area: 'Compute sizing',
-          observation:
-            'Non-production environments and worker nodes running 24/7 on general-purpose instances with sustained low CPU utilisation.',
-          impact: 'Recurring monthly compute spend above actual workload demand.',
+          area: 'Non-prod 24/7 compute',
+          observation: 'Staging servers and RDS running nights and weekends at < 5% CPU.',
+          impact: 'Unnecessary fixed monthly compute spend.',
         },
         {
-          area: 'Orphaned storage & IPs',
-          observation:
-            'Unattached block volumes and unassociated Elastic IPs left behind after instance replacements or CI test runs.',
-          impact: 'Silent fixed monthly charges that provide zero operational value.',
+          area: 'Orphaned EBS & IPs',
+          observation: 'Detached block volumes and static IPv4s left after deploys.',
+          impact: 'Silent monthly charges with zero operational value.',
         },
         {
-          area: 'Commitment gaps',
-          observation:
-            'Steady baseline production databases and core nodes billed purely at on-demand rates.',
-          impact: 'Missed predictable discounts available without architectural changes.',
+          area: 'On-demand baselines',
+          observation: 'Steady production nodes billed on-demand without 1-year commitments.',
+          impact: 'Missed predictable discounts without changing architecture.',
         },
       ],
+      cliSnippet: {
+        label: 'Read-only cost waste check (AWS CLI example)',
+        code: 'aws ec2 describe-volumes --filters Name=status,Values=available --query "Volumes[*].[VolumeId,Size,VolumeType]"',
+      },
     },
     {
       slug: 'backups',
       title: 'Backups & Recovery Readiness',
-      shortTitle: 'Backups & recovery',
+      shortTitle: 'Untested backups',
+      homeProblem:
+        'Snapshots enabled on paper, but retention is short or restores were never tested.',
       summary:
-        'Verify whether critical databases and stateful volumes actually have automated backups, sensible retention, and tested restore paths.',
+        'Verify automated backups, retention windows, and real restore paths.',
       problemStatement:
-        'Many teams assume cloud-managed databases are automatically protected. In practice, retention windows are too short, snapshots live only in the same region, or no one has ever verified that a backup actually restores cleanly under pressure.',
+        'Default 7-day retention, single-region snapshots, or untested restores leave teams exposed during data loss.',
       checks: [
-        'Automated backup schedules and point-in-time recovery configuration on primary databases',
-        'Retention periods aligned with realistic incident-detection timelines',
-        'Snapshot coverage on stateful block volumes and configuration stores',
-        'Evidence of past restore drills and documented recovery steps (RPO / RTO clarity)',
+        'Automated backups and point-in-time recovery on primary databases',
+        'Retention windows compared against realistic incident detection times',
+        'Snapshot coverage on stateful volumes and parameter stores',
+        'Deletion protection and documented staging restore steps',
       ],
       deliverables: [
-        'Database and stateful-store backup coverage table',
-        'Gap assessment highlighting unprotected or single-region snapshot dependencies',
-        'Step-by-step restore verification checklist your team can run in staging',
+        'Database and stateful-volume backup coverage matrix',
+        'Single-region and retention gap findings',
+        'Step-by-step staging restore drill checklist',
       ],
       typicalFindings: [
         {
           area: 'Untested restores',
-          observation:
-            'Automated snapshots exist on paper, but no restore test has been executed or timed by the engineering team.',
-          impact: 'Unknown actual recovery time and risk of silent backup misconfiguration during an outage.',
+          observation: 'Daily snapshots enabled, but no restore test ever timed.',
+          impact: 'Unknown RTO and hidden KMS/parameter misconfigurations.',
         },
         {
-          area: 'Short retention or missing deletion protection',
-          observation:
-            'Default 1-to-7-day retention windows or missing termination/deletion protection on production databases.',
-          impact: 'Insufficient recovery window for delayed data-corruption detection or accidental drops.',
+          area: 'Short retention',
+          observation: 'Default 1–7 day retention without deletion protection.',
+          impact: 'No clean snapshot if corruption is noticed late.',
         },
         {
-          area: 'Single-region snapshot exposure',
-          observation:
-            'Backups stored solely in the primary region with no cross-region copy for critical data.',
-          impact: 'Regional control-plane or account incidents remain single points of failure.',
+          area: 'Single-region lock-in',
+          observation: 'Snapshots stored solely in the primary region.',
+          impact: 'Regional or account issues wipe primary and backup together.',
         },
       ],
+      cliSnippet: {
+        label: 'Read-only backup policy check (AWS CLI example)',
+        code: 'aws rds describe-db-instances --query "DBInstances[*].[DBInstanceIdentifier,BackupRetentionPeriod,DeletionProtection]"',
+      },
     },
     {
       slug: 'monitoring',
       title: 'Monitoring, Logging & Alerting',
-      shortTitle: 'Monitoring & alerts',
+      shortTitle: 'Missing alerts',
+      homeProblem:
+        'No disk or connection alarms, muted alert channels, or unbounded log bills.',
       summary:
-        'Audit whether your dashboards, log retention, and alert routing catch real failures early without burying engineers in noise.',
+        'Ensure alerts catch real failures early without noisy false positives.',
       problemStatement:
-        'Early setups often suffer from one of two extremes: silent failures where customers notice outages before engineers do, or noisy alerts routed to a Slack channel everyone has muted.',
+        'Teams either miss outages until customers complain or ignore Slack channels flooded with low-signal warnings.',
       checks: [
-        'Core infrastructure and database metric coverage (CPU saturation, disk space, connection limits, error rates)',
-        'Alert thresholds, routing targets, and escalation paths (who actually gets woken up)',
-        'Application and infrastructure log collection, retention settings, and queryability',
-        'Dead-letter queues, failed scheduled jobs, and certificate/quota expiry visibility',
+        'Core saturation metrics: CPU, free disk, DB connections, 5xx rates',
+        'Alert routing, thresholds, and escalation ownership',
+        'Log collection, retention caps, and cost controls',
+        'Dead-letter queues, failed cron jobs, and TLS/quota alarms',
       ],
       deliverables: [
-        'Inventory of existing monitors, dashboards, and blind spots',
-        'Actionable alert hygiene plan separating page-worthy incidents from informational warnings',
-        'Recommended minimum baseline alerts tailored to your stack',
+        'Inventory of active monitors and critical blind spots',
+        'Alert routing cleanup separating pages from warnings',
+        'Minimum baseline alarm spec for your stack',
       ],
       typicalFindings: [
         {
-          area: 'Disk and connection blind spots',
-          observation:
-            'Alerts configured for CPU spikes while database storage exhaustion and connection-pool saturation have no alarms.',
-          impact: 'Preventable hard outages caused by full disks or exhausted connections.',
+          area: 'Disk & pool blind spots',
+          observation: 'CPU alarms exist while DB free storage and connections have none.',
+          impact: 'Sudden hard outages from full disks or exhausted pools.',
         },
         {
-          area: 'Unowned alert channels',
-          observation:
-            'Critical alarms routed to unmonitored email aliases or high-noise chat channels without severity tiers.',
-          impact: 'Slow incident detection and alert fatigue.',
+          area: 'Muted alert targets',
+          observation: 'Critical errors routed to unmonitored emails or noisy channels.',
+          impact: 'Delayed detection during real incidents.',
         },
         {
-          area: 'Uncapped log retention',
-          observation:
-            'Debug logs retained indefinitely in expensive hot storage or dropped immediately with no audit trail.',
-          impact: 'Either rising observability bills or zero forensic trail when debugging incidents.',
+          area: 'Never-expire logs',
+          observation: 'Verbose debug logs kept indefinitely in hot storage.',
+          impact: 'Steadily growing observability bills.',
         },
       ],
+      cliSnippet: {
+        label: 'Read-only alarm coverage check (AWS CLI example)',
+        code: 'aws cloudwatch describe-alarms --query "MetricAlarms[*].[AlarmName,MetricName,Threshold]"',
+      },
     },
     {
       slug: 'reliability',
       title: 'Reliability & Single Points of Failure',
-      shortTitle: 'Reliability',
+      shortTitle: 'Single points of failure',
+      homeProblem:
+        'Single-zone databases, broken health checks, and tight scaling limits.',
       summary:
-        'Identify architectural single points of failure across compute, databases, networking, and availability zones before traffic spikes expose them.',
+        'Find architectural bottlenecks across compute, databases, and availability zones.',
       problemStatement:
-        'Infrastructure built quickly to ship an MVP often relies on a single database instance, single availability zone, or manual DNS/TLS steps. Those choices rarely fail in quiet weeks—they fail during launches or zone disruptions.',
+        'MVP infrastructure often hides single points of failure—single-AZ databases or shallow TCP checks—that break under traffic spikes.',
       checks: [
-        'Single points of failure across load balancers, compute tiers, queues, and NAT/egress paths',
-        'Database high-availability configuration, read replicas, and failover readiness',
-        'Multi-zone placement across availability zones for critical production services',
-        'Autoscaling bounds, health-check configuration, and graceful shutdown behaviour',
+        'Single points of failure across LBs, compute, queues, and NAT',
+        'Database high availability, read replicas, and failover setup',
+        'Multi-zone placement for critical production workloads',
+        'Autoscaling bounds, readiness probes, and graceful shutdowns',
       ],
       deliverables: [
-        'Architecture risk map identifying single points of failure by service tier',
-        'Database and multi-AZ resilience recommendations balanced against budget',
-        'Sequenced hardening roadmap so critical uptime risks are fixed first',
+        'Service-by-service SPOF risk matrix',
+        'Budget-aware multi-AZ and database resilience fixes',
+        'Prioritised hardening sequence before your next launch spike',
       ],
       typicalFindings: [
         {
-          area: 'Single-AZ database & compute',
-          observation:
-            'Production database and primary application nodes pinned to a single availability zone without standby failover.',
-          impact: 'Complete application downtime during routine zone maintenance or hardware faults.',
+          area: 'Single-AZ database',
+          observation: 'Primary production DB running in one zone with no standby.',
+          impact: 'Hard downtime during zone faults or maintenance.',
         },
         {
-          area: 'Broken or missing health checks',
-          observation:
-            'Load balancer health checks testing only TCP port openness rather than application dependency readiness.',
-          impact: 'Traffic routed to unhealthy containers during deploys or partial failures.',
+          area: 'Shallow health checks',
+          observation: 'Load balancer checks port 80 without verifying DB readiness.',
+          impact: 'Traffic hits broken containers during deploys.',
         },
         {
-          area: 'Hardcoded scaling ceilings',
-          observation:
-            'Autoscaling groups or managed services capped at fixed counts or missing memory-based triggers.',
-          impact: 'Service degradation during predictable traffic bursts.',
+          area: 'Fixed scaling ceilings',
+          observation: 'Worker groups capped at static counts without memory triggers.',
+          impact: 'Timeouts and dropped jobs during traffic bursts.',
         },
       ],
+      cliSnippet: {
+        label: 'Read-only Multi-AZ check (AWS CLI example)',
+        code: 'aws rds describe-db-instances --query "DBInstances[*].[DBInstanceIdentifier,MultiAZ,AvailabilityZone]"',
+      },
     },
   ] as AuditArea[],
 
@@ -326,128 +324,113 @@ export const siteConfig = {
     {
       id: 'starter',
       name: 'Starter Audit',
-      summary:
-        'Focused review for early-stage teams running one primary production environment.',
-      idealFor: 'Teams of 5–15 people on a single cloud account (AWS, Azure, or GCP).',
-      timeline: '5 to 7 working days after access',
-      priceInr: '',
-      priceUsd: '',
+      summary: 'Single production environment for early-stage teams.',
+      idealFor: '5–15 people · 1 cloud account',
+      timeline: '5–7 working days',
+      priceFromInr: '',
+      priceFromUsd: '',
       scope: [
-        '1 cloud provider, 1 production environment (+ staging if shared)',
-        'All 4 audit areas: Cost, Backups & recovery, Monitoring & alerts, Reliability',
-        'Up to ~25 core cloud resources reviewed manually + automated baseline checks',
+        '1 cloud provider, 1 production environment',
+        'All 4 pillars: Cost, Backups, Monitoring, Reliability',
+        'Up to ~25 core cloud resources reviewed',
       ],
       deliverables: [
-        'Executive Summary & Risk Matrix',
-        'Detailed Findings & Cost Savings Map',
-        'Prioritised 30/60/90-day Remediation Roadmap',
-        'One 45-minute report review meeting',
+        '5-part written report & Cost Savings Map',
+        '45-minute review meeting',
       ],
     },
     {
       id: 'growth',
       name: 'Growth Audit',
-      summary:
-        'Comprehensive review for scaling SaaS teams with multiple environments, containers, or managed data stores.',
-      idealFor: 'Teams of 15–50 people with multiple accounts, VPCs, or Kubernetes / ECS workloads.',
-      timeline: '7 to 10 working days after access',
-      priceInr: '',
-      priceUsd: '',
+      summary: 'Scaling SaaS stacks with staging, containers, or managed DBs.',
+      idealFor: '15–50 people · up to 2 accounts',
+      timeline: '7–10 working days',
+      priceFromInr: '',
+      priceFromUsd: '',
       scope: [
-        'Up to 2 cloud accounts / projects (e.g., production + staging)',
-        'Deep-dive across Cost, Backups & recovery, Monitoring & alerts, Reliability',
-        'Includes container / orchestration configuration and database replication review',
+        'Up to 2 accounts (e.g., production + staging)',
+        'Deep-dive across all 4 pillars + container/DB setup',
+        'Staging restore verification checklist',
       ],
       deliverables: [
-        'Everything in Starter Audit',
-        'Environment-by-environment Cost Savings Map',
-        'Backup restore verification checklist for staging',
-        'One 60-minute review meeting + one async follow-up Q&A',
+        'Everything in Starter + per-environment Savings Map',
+        '60-minute review call + async follow-up Q&A',
       ],
     },
     {
       id: 'advanced',
       name: 'Advanced Audit',
-      summary:
-        'Multi-account or multi-cloud infrastructure review for larger engineering teams preparing for scale.',
-      idealFor: 'Teams of 50–100 people, multi-region setups, or combined AWS/GCP/Azure footprints.',
-      timeline: '10 working days after access (scoped upfront)',
-      priceInr: '',
-      priceUsd: '',
+      summary: 'Multi-account, multi-region, or multi-cloud footprints.',
+      idealFor: '50–100 people · up to 4 accounts',
+      timeline: '10 working days',
+      priceFromInr: '',
+      priceFromUsd: '',
       scope: [
-        'Up to 4 cloud accounts / projects or 2 cloud providers',
-        'Full 4-pillar infrastructure audit + cross-account networking & reliability review',
-        'Tailored scoping workshop prior to access grant',
+        'Up to 4 accounts or 2 cloud providers',
+        'Full 4-pillar audit + cross-account reliability review',
+        'Upfront scoping workshop',
       ],
       deliverables: [
-        'Everything in Growth Audit',
-        'Multi-account Risk Matrix & architectural dependency notes',
-        'Executive walkthrough + engineering team Q&A session',
-        'One free scope-aligned revision included',
+        'Multi-account Risk Matrix & dependency notes',
+        'Executive + engineering team walkthrough',
       ],
     },
   ] as AuditPackage[],
 
   faqs: [
     {
-      category: 'access',
-      question: 'Do you ever make changes to our cloud account?',
+      question: 'Do you change anything in our cloud account?',
       answer:
-        'No. We work strictly with read-only permissions (such as AWS ReadOnlyAccess / SecurityAudit-style view policies, Azure Reader, or GCP Viewer). We cannot modify resources, restart servers, or deploy code, and we do not carry out remediation changes ourselves.',
+        'No. We use strictly read-only permissions and make zero changes.',
     },
     {
-      category: 'general',
-      question: 'Who actually performs the technical audit?',
+      question: 'Who reviews our infrastructure?',
       answer:
-        'The founders lead scoping, client communication, and final quality review of every report. Hands-on infrastructure inspection is carried out by vetted independent cloud specialists working under strict NDA. We are transparent about this model rather than pretending to have a large full-time bench.',
+        'Vetted specialists under NDA inspect your setup; founders review every report.',
     },
     {
-      category: 'scope',
-      question: 'Does this include penetration testing, SOC 2, or code review?',
+      question: 'Do you cover pen-testing or SOC 2?',
       answer:
-        'No. InfraEnc is strictly a cloud infrastructure audit agency focused on Cost, Backups & recovery, Monitoring & alerts, and Reliability. We do not offer cybersecurity penetration testing, compliance certifications (SOC 2 / ISO 27001), or application source-code reviews.',
+        'No. We audit cost, backups, alerts, and reliability only.',
     },
     {
-      category: 'access',
-      question: 'How do you handle our cloud data and access after the audit?',
+      question: 'When do you remove access and data?',
       answer:
-        'Before work begins, we sign a mutual NDA and written scope agreement. Read-only access is revoked or removed within 2 days of report delivery, and all exported metadata, notes, and working files are deleted within 30 days of delivery.',
+        'Access is removed within 2 days of delivery; notes are deleted within 30.',
     },
     {
-      category: 'pricing',
-      question: 'How is the audit priced and what if we are not satisfied?',
+      question: 'How do pricing and revisions work?',
       answer:
-        'Every engagement is fixed-price based on your cloud footprint and quoted within 24 hours of reviewing your request. Every report includes one free revision. If you remain unsatisfied after that revision, we refund 50% of the audit fee.',
+        'Fixed price quoted in 24 hours, with one free revision or a 50% refund.',
     },
     {
-      category: 'general',
-      question: 'What is the Founding Client Program?',
+      question: 'What happens after the audit?',
       answer:
-        'As a new agency, we offer our first 3 to 5 clients a discounted fixed-price audit in exchange for a candid testimonial and permission to publish an anonymised or named case study after delivery.',
+        'Execute the roadmap yourself, or after an audit we can help fix what we found.',
     },
   ] as FaqItem[],
 
   navigation: {
     header: [
       { label: 'Services', href: '/services' },
-      { label: 'How it works', href: '/how-it-works' },
       { label: 'Packages', href: '/packages' },
       { label: 'Sample report', href: '/sample-report' },
+      { label: 'How it works', href: '/how-it-works' },
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
     ],
     footerAudit: [
-      { label: 'Services overview', href: '/services' },
-      { label: 'Packages & scope', href: '/packages' },
-      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Services', href: '/services' },
+      { label: 'Packages', href: '/packages' },
       { label: 'Sample report', href: '/sample-report' },
+      { label: 'How it works', href: '/how-it-works' },
       { label: 'Security & data handling', href: '/security' },
     ],
     footerCompany: [
-      { label: 'About InfraEnc', href: '/about' },
+      { label: 'About', href: '/about' },
       { label: 'Insights', href: '/insights' },
       { label: 'Request an audit', href: '/request-audit' },
-      { label: 'Contact / Book a call', href: '/contact' },
+      { label: 'Book a free 15-minute call', href: '/contact' },
     ],
     footerLegal: [
       { label: 'Privacy Policy', href: '/legal/privacy' },
@@ -456,4 +439,3 @@ export const siteConfig = {
     ],
   },
 } as const;
-

@@ -26,11 +26,14 @@ export async function sendAuditRequestEmails(
   data: AuditRequestInput
 ): Promise<{ sent: boolean; reason?: string }> {
   const transporter = getTransporter();
-  const from = process.env.MAIL_FROM || process.env.SMTP_USER || 'no-reply@infraenc.example';
-  const to = process.env.MAIL_TO || process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'founders@infraenc.example';
+  const from = process.env.MAIL_FROM || process.env.SMTP_USER || '';
+  const to = process.env.MAIL_TO || process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
 
-  if (!transporter) {
-    console.info('[mailer] SMTP credentials not configured; skipped outbound email for lead', leadId);
+  if (!transporter || !from || !to) {
+    console.info(
+      '[mailer] SMTP or recipient email not configured; skipped outbound email for lead',
+      leadId
+    );
     return { sent: false, reason: 'SMTP not configured' };
   }
 
@@ -38,33 +41,36 @@ export async function sendAuditRequestEmails(
     `New Audit Request (${leadId})`,
     `--------------------------------`,
     `Company: ${data.company}`,
-    `Website: ${data.website}`,
-    `Contact: ${data.contactName} <${data.contactEmail}>`,
+    `Website: ${data.website || '(not provided)'}`,
+    `Contact: ${data.contactName || '(not provided)'} <${data.contactEmail}>`,
     `Cloud Providers: ${data.cloudProviders.join(', ')}`,
-    `Monthly Cloud Bill: ${data.monthlySpendRange}`,
-    `Team Size: ${data.teamSize}`,
-    `Areas of Interest: ${data.areasOfInterest.join(', ')}`,
-    `Access Contact: ${data.accessContact}`,
-    `Preferred Call Time: ${data.preferredCallTime}`,
+    `Monthly Cloud Bill: ${data.monthlySpendRange || '(not provided)'}`,
+    `Team Size: ${data.teamSize || '(not provided)'}`,
+    `Areas of Interest: ${
+      data.areasOfInterest.length > 0
+        ? data.areasOfInterest.join(', ')
+        : '(all standard areas)'
+    }`,
+    `Access Contact: ${data.accessContact || '(not provided)'}`,
+    `Preferred Call Time: ${data.preferredCallTime || '(not provided)'}`,
     `Notes:\n${data.notes || '(none)'}`,
   ].join('\n');
 
   const autoReplyBody = [
-    `Hi ${data.contactName},`,
+    `Hi ${data.contactName || 'there'},`,
     ``,
     `Thank you for requesting a cloud infrastructure audit from InfraEnc for ${data.company}.`,
     ``,
     `What happens next:`,
-    `1. One of our founders will review your request and reply within 24 hours (1 business day).`,
-    `2. We will confirm scope and send a fixed-price quote, mutual NDA, and written scope agreement.`,
-    `3. Once approved, we share clear read-only access instructions (AWS, Azure, or Google Cloud). We never request write access or modify your environment.`,
+    `1. One of our founders will review your request and reply within 24 hours.`,
+    `2. We confirm scope and send a fixed-price quote, mutual NDA, and written scope agreement.`,
+    `3. Once approved, we share clear read-only access instructions (AWS, Azure, or Google Cloud).`,
     ``,
-    `Summary of your request:`,
+    `Summary:`,
     `- Cloud providers: ${data.cloudProviders.join(', ')}`,
-    `- Focus areas: ${data.areasOfInterest.join(', ')}`,
-    `- Preferred call window: ${data.preferredCallTime}`,
-    ``,
-    `If you have any immediate details to add, simply reply to this email.`,
+    ...(data.preferredCallTime
+      ? [`- Preferred call window: ${data.preferredCallTime}`]
+      : []),
     ``,
     `Regards,`,
     `InfraEnc`,
@@ -94,11 +100,13 @@ export async function sendContactEmails(
   data: ContactInput
 ): Promise<{ sent: boolean; reason?: string }> {
   const transporter = getTransporter();
-  const from = process.env.MAIL_FROM || process.env.SMTP_USER || 'no-reply@infraenc.example';
-  const to = process.env.MAIL_TO || process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'founders@infraenc.example';
+  const from = process.env.MAIL_FROM || process.env.SMTP_USER || '';
+  const to = process.env.MAIL_TO || process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
 
-  if (!transporter) {
-    console.info('[mailer] SMTP credentials not configured; skipped outbound contact email');
+  if (!transporter || !from || !to) {
+    console.info(
+      '[mailer] SMTP or recipient email not configured; skipped outbound contact email'
+    );
     return { sent: false, reason: 'SMTP not configured' };
   }
 
@@ -120,4 +128,3 @@ export async function sendContactEmails(
 
   return { sent: true };
 }
-

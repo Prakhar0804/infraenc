@@ -7,9 +7,19 @@ import { Section, Eyebrow } from '@/components/ui/Section';
  */
 
 export function FlaggedProofSections() {
-  const { showTestimonials, showClientLogos, showCaseStudies } = siteConfig.features;
+  const {
+    showTestimonials,
+    showClientLogos,
+    showCaseStudies,
+    showCertifications,
+  } = siteConfig.features;
 
-  if (!showTestimonials && !showClientLogos && !showCaseStudies) {
+  if (
+    !showTestimonials &&
+    !showClientLogos &&
+    !showCaseStudies &&
+    !showCertifications
+  ) {
     return null;
   }
 
@@ -18,28 +28,35 @@ export function FlaggedProofSections() {
       {showClientLogos && (
         <Section>
           <Eyebrow>Clients</Eyebrow>
-          <p className="mt-3 text-sm text-ink-secondary">
-            Client logos populate here once published with client permission.
+          <p className="mt-2 text-sm text-ink-secondary">
+            Client logos populate here once published with permission.
           </p>
         </Section>
       )}
       {showTestimonials && (
         <Section>
-          <Eyebrow>Client feedback</Eyebrow>
-          <p className="mt-3 text-sm text-ink-secondary">
-            Verified client testimonials populate here once collected.
+          <Eyebrow>Testimonials</Eyebrow>
+          <p className="mt-2 text-sm text-ink-secondary">
+            Verified client feedback populates here once collected.
           </p>
         </Section>
       )}
       {showCaseStudies && (
         <Section>
           <Eyebrow>Case studies</Eyebrow>
-          <p className="mt-3 text-sm text-ink-secondary">
-            Published case studies populate here once approved by founding clients.
+          <p className="mt-2 text-sm text-ink-secondary">
+            Case studies populate here once approved by founding clients.
+          </p>
+        </Section>
+      )}
+      {showCertifications && (
+        <Section>
+          <Eyebrow>Certifications</Eyebrow>
+          <p className="mt-2 text-sm text-ink-secondary">
+            Verified certifications populate here if obtained.
           </p>
         </Section>
       )}
     </>
   );
 }
-

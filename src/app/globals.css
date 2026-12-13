@@ -21,9 +21,9 @@
   --color-border-strong: #C8C2B4;
   --color-border-dark: #262D35;
 
-  --color-accent: #0E7C66;
-  --color-accent-hover: #0A6150;
-  --color-accent-tint: #E5F2EE;
+  --color-accent: #0B6B58;
+  --color-accent-hover: #085243;
+  --color-accent-tint: #ECF6F3;
   --color-accent-border: #B3D9CE;
 }
 
@@ -84,6 +84,36 @@ body {
 /* Tabular numeric alignment for report tables and pricing */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Crisp architectural drafting grid (zero blur, zero glow, zero gradient) */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 23, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 23, 31, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 236, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes subtleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: subtleFadeIn 180ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 /* MDX editorial prose rules */
